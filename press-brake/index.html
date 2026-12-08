@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>절곡·타발 톤수 계산기</title>
-<meta name="claude:search" content="프레스 브레이크(절곡기) 톤수와 펀칭기 타발 톤수를 계산하는 현장용 계산기. 타발은 재질·판두께·구멍 모양과 치수·펀칭기 용량을 넣으면 타발력과 클리어런스를 보여준다. 필수 입력 4가지(재질·판두께·절곡 길이·절곡기 용량)를 강조하고 빠른 선택 버튼으로 고르면 필요 톤수, 추천 V폭, 내측 R, 최소 플랜지 길이를 계산하고 일제(아마다 타입) 표준과 국산 범용 다이 시리즈를 나란히 비교한다. 일반 연강판 톤수표를 공식으로 검증한 표와 스테인리스(SUS304·SUS430)·알루미늄(5052·6061·1050) 톤수표, 전개장(굽힘 공제) 계산, 계산식 정리를 담은 금형 카탈로그 스타일의 페이지.">
+<meta name="claude:search" content="프레스 브레이크(절곡기) 톤수와 펀칭기 타발 톤수를 한 화면에서 계산하는 현장용 계산기. 타발은 재질·판두께·구멍 모양과 치수·펀칭기 용량을 넣으면 타발력과 클리어런스를 보여준다. 필수 입력 4가지(재질·판두께·절곡 길이·절곡기 용량)를 강조하고 빠른 선택 버튼으로 고르면 필요 톤수, 추천 V폭, 내측 R, 최소 플랜지 길이를 계산하고 일제(아마다 타입) 표준과 국산 범용 다이 시리즈를 나란히 비교한다. 일반 연강판 톤수표를 공식으로 검증한 표와 스테인리스(SUS304·SUS430)·알루미늄(5052·6061·1050) 톤수표, 전개장(굽힘 공제) 계산, 계산식 정리를 담은 금형 카탈로그 스타일의 페이지.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -57,10 +57,11 @@ button:hover{border-color:var(--vio)}
 .adv{margin-top:12px}
 .adv summary span{display:block}
 .adv summary .note{display:block;font-weight:400;font-size:13px}
-body[data-mode=punch] .mB{display:none}
-body:not([data-mode=punch]) .mP{display:none}
-.mode{max-width:560px;margin-top:14px}
-.mode button{min-height:48px;font-size:16px;font-weight:700}
+.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sh h2{margin:0}
+#mini a{color:#fff;text-decoration:none;display:flex;flex-direction:column;min-width:0}
+#mini a+a{text-align:right;align-items:flex-end}
+#mini span{font-size:13px;opacity:.9}
 #pDims [hidden]{display:none}
 details>summary h2{display:inline}
 .res{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch}
@@ -117,57 +118,16 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <header class="band" id="top" style="padding-bottom:12px">
  <div class="wrap">
   <h1>절곡·타발 톤수 계산기</h1>
-  <p class="lead">보라색 필수 칸만 채우면 톤수가 나옵니다.</p>
-  <div class="seg mode" id="modeSeg"><button type="button" data-v="bend" aria-pressed="true">절곡기 (벤딩)</button><button type="button" data-v="punch" aria-pressed="false">펀칭기 (타발)</button></div>
+  <p class="lead">보라색 필수 칸만 채우면 톤수가 나옵니다. 위는 절곡기, 아래는 펀칭기입니다.</p>
  </div>
 </header>
-<nav class="scroll mB" aria-label="섹션">
- <a href="#calc">톤수 계산</a><a href="#compare">다이 비교</a><a href="#chart">연강 톤수표</a><a href="#matchart">SUS·AL 톤수표</a><a href="#flat">전개장</a><a href="#formula">계산식</a>
+<nav class="scroll" aria-label="섹션">
+ <a href="#calc">절곡 계산</a><a href="#punch">타발 계산</a><a href="#compare">다이 비교</a><a href="#chart">연강 톤수표</a><a href="#matchart">SUS·AL 톤수표</a><a href="#flat">전개장</a><a href="#formula">계산식</a>
 </nav>
 
-<section class="band mP" id="punch">
- <div class="wrap top">
-  <div class="inputs">
-   <div class="panel req">
-    <h3>필수 입력 <span class="note">5가지</span></h3>
-    <div class="fld"><label>① 재질 <em>필수</em></label><div class="chips" id="pMatChips"></div></div>
-    <div class="fld" id="qpt"><label for="pt">② 판두께 t (mm) <em>필수</em></label><input id="pt" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="예: 2.0"><div class="chips" data-for="pt">0.8,1.0,1.2,1.6,2.0,2.3,3.2,4.5,6</div></div>
-    <div class="fld"><label>③ 구멍 모양 <em>필수</em></label><div class="seg" id="pShape"><button type="button" data-v="c">원형</button><button type="button" data-v="r">사각</button><button type="button" data-v="o">장공</button><button type="button" data-v="p">둘레 직접</button></div></div>
-    <div class="fld" id="qpdim"><label>④ 치수 (mm) <em>필수</em></label>
-     <div class="f" id="pDims">
-      <div data-s="c"><label for="pd">지름 d</label><input id="pd" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="예: 10"></div>
-      <div data-s="r"><label for="pa">가로 a</label><input id="pa" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
-      <div data-s="r"><label for="pb">세로 b</label><input id="pb" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
-      <div data-s="o"><label for="pw">폭 w</label><input id="pw" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
-      <div data-s="o"><label for="pl">전체 길이 l</label><input id="pl" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
-      <div data-s="p" class="w"><label for="pper">자르는 둘레 길이</label><input id="pper" type="number" step="1" min="1" inputmode="decimal"></div>
-     </div></div>
-    <div class="fld" id="qpm"><label for="pmach">⑤ 펀칭기 용량 (ton) <em>필수</em></label><input id="pmach" type="number" step="1" min="1" inputmode="decimal" placeholder="예: 30"><div class="chips" data-for="pmach">20,25,30,33,45,60,80</div></div>
-   </div>
-   <details class="panel adv"><summary><span>선택 입력 <span class="note" id="pAdvSum"></span></span></summary>
-    <div class="f">
-     <div><label for="pn">동시 타발 수 (개)</label><input id="pn" type="number" step="1" min="1" inputmode="numeric"></div>
-     <div><label for="ptau">전단강도 τ (N/mm²)</label><input id="ptau" type="number" step="10" min="10" inputmode="decimal" placeholder="자동"></div>
-    </div>
-   </details>
-  </div>
-  <div>
-   <div class="res" id="pres">
-    <div class="fig" id="pFig"><svg id="psec" role="img" aria-label="타발 구멍 모양"></svg></div>
-    <div>
-     <div class="note" id="pHead">필요 타발력</div>
-     <div class="big" id="pBig">–<small>ton</small></div>
-     <div class="kv" id="pkv"></div>
-     <div class="meter" id="pm1"><div class="lb"><span>펀칭기 용량 사용률</span><b class="num"></b></div><div class="tr"><div class="fl"></div></div></div>
-    </div>
-   </div>
-   <ul class="msgs" id="pmsgs"></ul>
-   <p class="note" style="margin-top:12px">P (kN) = 둘레 × t × τ ÷ 1000, τ ≈ 0.8 σb (알루미늄 0.65 σb). 클리어런스는 양쪽 합계의 일반 가이드이며 금형 제조사 표를 우선하세요.</p>
-  </div>
- </div>
-</section>
 
-<section class="band mB" id="calc">
+<section class="band" id="calc">
+ <div class="wrap sh"><h2>절곡기 톤수 · V다이</h2><span class="note">에어 벤딩 기준</span></div>
  <div class="wrap top">
   <div class="inputs">
    <div class="panel req">
@@ -209,7 +169,50 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
-<section class="band mB" id="compare" style="background:var(--panel)">
+<section class="band" id="punch" style="background:var(--panel);border-top:1px solid var(--line)">
+ <div class="wrap sh"><h2>펀칭기 타발 톤수</h2><span class="note">구멍 둘레 × 판두께 × 전단강도</span></div>
+ <div class="wrap top">
+  <div class="inputs">
+   <div class="panel req">
+    <h3>필수 입력 <span class="note">5가지</span></h3>
+    <div class="fld"><label>① 재질 <em>필수</em></label><div class="chips" id="pMatChips"></div></div>
+    <div class="fld" id="qpt"><label for="pt">② 판두께 t (mm) <em>필수</em></label><input id="pt" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="예: 2.0"><div class="chips" data-for="pt">0.8,1.0,1.2,1.6,2.0,2.3,3.2,4.5,6</div></div>
+    <div class="fld"><label>③ 구멍 모양 <em>필수</em></label><div class="seg" id="pShape"><button type="button" data-v="c">원형</button><button type="button" data-v="r">사각</button><button type="button" data-v="o">장공</button><button type="button" data-v="p">둘레 직접</button></div></div>
+    <div class="fld" id="qpdim"><label>④ 치수 (mm) <em>필수</em></label>
+     <div class="f" id="pDims">
+      <div data-s="c"><label for="pd">지름 d</label><input id="pd" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="예: 10"></div>
+      <div data-s="r"><label for="pa">가로 a</label><input id="pa" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
+      <div data-s="r"><label for="pb">세로 b</label><input id="pb" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
+      <div data-s="o"><label for="pw">폭 w</label><input id="pw" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
+      <div data-s="o"><label for="pl">전체 길이 l</label><input id="pl" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
+      <div data-s="p" class="w"><label for="pper">자르는 둘레 길이</label><input id="pper" type="number" step="1" min="1" inputmode="decimal"></div>
+     </div></div>
+    <div class="fld" id="qpm"><label for="pmach">⑤ 펀칭기 용량 (ton) <em>필수</em></label><input id="pmach" type="number" step="1" min="1" inputmode="decimal" placeholder="예: 30"><div class="chips" data-for="pmach">20,25,30,33,45,60,80</div></div>
+   </div>
+   <details class="panel adv"><summary><span>선택 입력 <span class="note" id="pAdvSum"></span></span></summary>
+    <div class="f">
+     <div><label for="pn">동시 타발 수 (개)</label><input id="pn" type="number" step="1" min="1" inputmode="numeric"></div>
+     <div><label for="ptau">전단강도 τ (N/mm²)</label><input id="ptau" type="number" step="10" min="10" inputmode="decimal" placeholder="자동"></div>
+    </div>
+   </details>
+  </div>
+  <div>
+   <div class="res" id="pres">
+    <div class="fig" id="pFig"><svg id="psec" role="img" aria-label="타발 구멍 모양"></svg></div>
+    <div>
+     <div class="note" id="pHead">필요 타발력</div>
+     <div class="big" id="pBig">–<small>ton</small></div>
+     <div class="kv" id="pkv"></div>
+     <div class="meter" id="pm1"><div class="lb"><span>펀칭기 용량 사용률</span><b class="num"></b></div><div class="tr"><div class="fl"></div></div></div>
+    </div>
+   </div>
+   <ul class="msgs" id="pmsgs"></ul>
+   <p class="note" style="margin-top:12px">P (kN) = 둘레 × t × τ ÷ 1000, τ ≈ 0.8 σb (알루미늄 0.65 σb). 클리어런스는 양쪽 합계의 일반 가이드이며 금형 제조사 표를 우선하세요.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="compare" style="background:var(--panel)">
  <div class="wrap">
   <h2 id="cmpTitle">같은 판두께, 두 금형 시리즈의 V폭 후보</h2>
   <p class="lead">조건을 통과한 다이 중 목표 V에 가장 가까운 것을 추천합니다. 국산 V 목록은 보유 금형에 맞게 고쳐 쓰세요.</p>
@@ -234,7 +237,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
-<section class="band mB" id="chart">
+<section class="band" id="chart">
  <div class="wrap">
   <h2>연강 톤수표 (kN/m)</h2>
   <p class="lead">올려주신 표입니다. P = 667·t²/V 와 95칸 중 88칸이 ±8% 이내(역산 상수 <b class="num" id="fitK"></b>). 칸을 누르면 계산기에 들어갑니다.</p>
@@ -255,7 +258,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
-<section class="band mB" id="matchart" style="background:var(--panel)">
+<section class="band" id="matchart" style="background:var(--panel)">
  <div class="wrap">
   <h2 id="mcTitle">스테인리스·알루미늄 톤수표</h2>
   <p class="lead" id="mcLead"></p>
@@ -270,7 +273,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
-<section class="band mB" id="flat">
+<section class="band" id="flat">
  <div class="wrap">
   <h2>전개장(펼친 길이) 계산</h2>
   <p class="lead">바깥 치수와 굽힘 공제(BD)로 펼친 길이를 구합니다. 중립축 계수 K는 DIN 6935 식에서 자동으로 구하거나 직접 넣습니다.</p>
@@ -292,7 +295,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
-<section class="band mB" id="formula">
+<section class="band" id="formula">
  <div class="wrap">
   <details><summary><h2 style="margin:0">계산식과 선정 순서</h2></summary>
   <div class="cols">
@@ -328,7 +331,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
-<a id="mini" href="#top"><span id="miniTxt">결과</span><b id="miniTon">–</b></a>
+<div id="mini"><a href="#calc"><span id="miniTxt">절곡</span><b id="miniTon">–</b></a><a href="#punch"><span id="miniTxtP">타발</span><b id="miniTonP">–</b></a></div>
 <script>
 {
 const JPV=[4,6,7,8,10,12,14,16,18,20,25,32,40,50,63,80,100,125,160,200,250];
@@ -395,7 +398,7 @@ function bindInputs(){
  }
  $("vsel").addEventListener("change",()=>{S.vsel=$("vsel").value;render()});
  for(const b of $("profSeg").querySelectorAll("button"))b.addEventListener("click",()=>{S.prof=b.dataset.v;S.vsel="auto";render()});
- $("reset").addEventListener("click",()=>{S={...DEF};for(const k in DEF){const el=$(k);if(el)el.value=S[k]}render()});
+ $("reset").addEventListener("click",()=>{S={...DEF};for(const k in DEF){const el=$(k);if(el)el.value=S[k]}render();pRender()});
  $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="복사 안 됨"}setTimeout(()=>$("copy").textContent="결과 복사",1500)});
  for(const k of ["dims","angs","fT","fR","fK"])$(k).addEventListener("input",flat);
  $("syncF").addEventListener("click",()=>{if(!cur)return;$("fT").value=S.t;$("fR").value=+f1(cur.ir,2);flat()});
@@ -411,7 +414,7 @@ function render(){
  const need=[["qT","t","판두께를"],["qL","L","절곡 길이를"],["qM","mach","절곡기 용량을"]],miss=need.filter(([,k])=>!(+S[k]>0));
  for(const [id,k] of need){const f=$(id),m=!(+S[k]>0);f.classList.toggle("miss",m);let e=f.querySelector(".err");if(m&&!e){e=document.createElement("span");e.className="err";e.textContent="입력하세요";f.querySelector("label").append(e)}if(!m&&e)e.remove()}
  if(miss.length||!(+S.sig>0)){
-  $("resHead").textContent="필요 가압력";$("bigTon").innerHTML="–<small>ton</small>";$("miniTon").textContent="–";$("miniTxt").textContent="필수 입력을 채우세요";$("kv").innerHTML="";$("sec").innerHTML="";cur=null;
+  $("resHead").textContent="필요 가압력";$("bigTon").innerHTML="–<small>ton</small>";$("miniTon").textContent="–";$("miniTxt").textContent="절곡 · 입력 필요";$("kv").innerHTML="";$("sec").innerHTML="";cur=null;
   for(const id of ["m1","m2"]){$(id).querySelector(".fl").style.width="0";$(id).querySelector("b").textContent=""}
   $("msgs").innerHTML=(miss.length?miss:[[0,0,"인장강도 σb를"]]).map(m=>`<li class="e">${m[2]} 입력하면 바로 계산됩니다.</li>`).join("");
   return}
@@ -424,7 +427,7 @@ function render(){
  const d=cur;
  $("resHead").textContent=`필요 가압력 · ${methName[S.meth]} · V${d.V} · ${S.prof==="jp"?"일제":"국산"} 기준`;
  $("bigTon").innerHTML=`${f1(d.ton,1)}<small>ton</small>`;
- $("miniTon").textContent=f1(d.ton,1)+" ton";$("miniTxt").textContent=`V${d.V} · ir ${f1(d.ir,1)} · b ${f1(d.b,1)} · 용량 ${f1(d.ton/S.mach*100,0)}%`;
+ $("miniTon").textContent=f1(d.ton,1)+" ton";$("miniTxt").textContent=`절곡 · V${d.V} · ${f1(d.ton/S.mach*100,0)}%`;
  $("kv").innerHTML=[["합계 (kN)",f1(d.tot,1)],["1 m당",f1(d.pm,0)+" kN/m · "+f1(d.pm/KN_TON,1)+" ton/m"],["표 값 (일제표)",d.tab?d.tab+" kN/m ("+(d.tab/(d.pm/mult[S.meth])*100-100>=0?"+":"")+f1(d.tab/(d.pm/mult[S.meth])*100-100,1)+"%)":"해당 칸 없음"],["V / t",f1(d.vt,1)+" (목표 "+f1(R.tg/S.t,1)+"t = V"+f1(R.tg,1)+")"],["내측 R ir",f1(d.ir,1)+" mm"],["최소 플랜지 b",f1(d.b,1)+" mm"]].map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join("");
  meter("m1",d.ton/S.mach,f1(d.ton/S.mach*100,0)+"% / "+S.mach+" ton");
  meter("m2",d.pm/S.allow,f1(d.pm/S.allow*100,0)+"% / "+S.allow+" kN/m");
@@ -546,9 +549,7 @@ function pInit(){
  $("pMatChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.pmat=+b.dataset.m;pRender()});
  for(const b of $("pShape").querySelectorAll("button"))b.addEventListener("click",()=>{S.shape=b.dataset.v;pRender()});
  for(const k of PIN){$(k).value=S[k];$(k).addEventListener("input",()=>{S[k]=$(k).value;pRender()})}
- for(const b of $("modeSeg").querySelectorAll("button"))b.addEventListener("click",()=>{S.mode=b.dataset.v;setMode()});
 }
-function setMode(){document.body.dataset.mode=S.mode;for(const b of $("modeSeg").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.v===S.mode);if(S.mode==="punch")pRender();else render();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let pcur=null;
 function pRender(){
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -595,7 +596,7 @@ function pDraw(){
  <text x="${W-26}" y="${H-26}" text-anchor="end">t ${pcur.t}${pcur.n>1?" · "+pcur.n+"개":""}</text>`;
 }
 const pro=new ResizeObserver(pDraw);pro.observe($("pFig"));
-function mini(){if(S.mode==="punch"){$("miniTon").textContent=pcur?f1(pcur.ton,1)+" ton":"–";$("miniTxt").textContent=pcur?`타발 · 둘레 ${f1(pcur.per,0)} mm · 용량 ${f1(pcur.ton/S.pmach*100,0)}%`:"필수 입력을 채우세요"}}
+function mini(){$("miniTonP").textContent=pcur?f1(pcur.ton,1)+" ton":"–";$("miniTxtP").textContent=pcur?`타발 · ${f1(pcur.ton/S.pmach*100,0)}%`:"타발 · 입력 필요"}
 function markCell(){for(const c of document.querySelectorAll("#tbl td.sel"))c.classList.remove("sel");if(S.prof==="jp"&&cur){const c=document.querySelector(`#tbl td.c[data-t="${+S.t}"][data-v="${cur.V}"]`);if(c)c.classList.add("sel")}}
 
 function flat(){
@@ -612,7 +613,7 @@ function flat(){
 }
 function parseListKeep(s){return String(s).split(/[,\s]+/).filter(x=>x!=="").map(Number).filter(x=>Number.isFinite(x)&&x>0)}
 
-bindInputs();buildChart();mcInit();pInit();render();setMode();
+bindInputs();buildChart();mcInit();pInit();render();pRender();
 }
 </script>
 </body>
