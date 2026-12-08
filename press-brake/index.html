@@ -132,10 +132,10 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="inputs">
    <div class="panel req">
     <h3>필수 입력 <span class="note">4가지만 넣으면 계산됩니다</span></h3>
-    <div class="fld" id="qMat"><label>① 재질 <em>필수</em></label><div class="chips" id="matChips"></div></div>
+    <div class="fld" id="qMat"><label>① 재질 <em>필수</em></label><div class="chips" id="matChips"></div><div class="note" id="matInfo"></div></div>
     <div class="fld" id="qT"><label for="t">② 판두께 t (mm) <em>필수</em></label><input id="t" type="number" step="0.1" min="0.3" inputmode="decimal" placeholder="예: 2.0"><div class="chips" data-for="t">0.8,1.0,1.2,1.6,2.0,2.3,3.2,4.5,6,9</div></div>
     <div class="fld" id="qL"><label for="L">③ 절곡 길이 L (mm) <em>필수</em></label><input id="L" type="number" step="10" min="1" inputmode="decimal" placeholder="예: 1000"><div class="chips" data-for="L">300,500,1000,1500,2000,2500,3000</div></div>
-    <div class="fld" id="qM"><label for="mach">④ 절곡기 용량 (ton) <em>필수</em></label><input id="mach" type="number" step="5" min="1" inputmode="decimal" placeholder="예: 80"><div class="chips" data-for="mach">35,50,80,100,135,170,220</div></div>
+    <div class="fld" id="qM"><label for="mach">④ 절곡기 (무라타 BB·BH) <em>필수</em></label><div class="chips" id="machChips"></div><input id="mach" type="number" step="1" min="1" inputmode="decimal" placeholder="용량 ton 직접 입력" style="margin-top:6px"><div class="note">공개 자료 기준 용량·길이입니다. 기계 명판과 한 번 확인하세요. 목록에 없는 BH 모델은 용량(ton)을 직접 입력하세요.</div></div>
    </div>
    <details class="panel adv" id="adv"><summary><span>선택 입력 <span class="note" id="advSum"></span></span></summary>
     <p class="note" style="margin:0 0 10px">비워두면 기본값으로 계산합니다. 바꿀 때만 여세요.</p>
@@ -175,7 +175,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="inputs">
    <div class="panel req">
     <h3>필수 입력 <span class="note">5가지</span></h3>
-    <div class="fld"><label>① 재질 <em>필수</em></label><div class="chips" id="pMatChips"></div></div>
+    <div class="fld"><label>① 재질 <em>필수</em></label><div class="chips" id="pMatChips"></div><div class="note" id="pMatInfo"></div></div>
     <div class="fld" id="qpt"><label for="pt">② 판두께 t (mm) <em>필수</em></label><input id="pt" type="number" step="0.1" min="0.1" inputmode="decimal" placeholder="예: 2.0"><div class="chips" data-for="pt">0.8,1.0,1.2,1.6,2.0,2.3,3.2,4.5,6</div></div>
     <div class="fld"><label>③ 구멍 모양 <em>필수</em></label><div class="seg" id="pShape"><button type="button" data-v="c">원형</button><button type="button" data-v="r">사각</button><button type="button" data-v="o">장공</button><button type="button" data-v="p">둘레 직접</button></div></div>
     <div class="fld" id="qpdim"><label>④ 치수 (mm) <em>필수</em></label>
@@ -187,7 +187,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <div data-s="o"><label for="pl">전체 길이 l</label><input id="pl" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
       <div data-s="p" class="w"><label for="pper">자르는 둘레 길이</label><input id="pper" type="number" step="1" min="1" inputmode="decimal"></div>
      </div></div>
-    <div class="fld" id="qpm"><label for="pmach">⑤ 펀칭기 용량 (ton) <em>필수</em></label><input id="pmach" type="number" step="1" min="1" inputmode="decimal" placeholder="예: 30"><div class="chips" data-for="pmach">20,25,30,33,45,60,80</div></div>
+    <div class="fld" id="qpm"><label for="pmach">⑤ 펀칭기 (무라타 MOTORUM) <em>필수</em></label><div class="chips" id="pmachChips"></div><input id="pmach" type="number" step="1" min="1" inputmode="decimal" placeholder="용량 ton 직접 입력" style="margin-top:6px"><div class="note">모델 번호 앞 두 자리가 톤 급입니다(M25xx = 25 ton). 최대 두께 6.35 mm(1/4")는 공개 자료 기준이니 명판과 확인하세요.</div></div>
    </div>
    <details class="panel adv"><summary><span>선택 입력 <span class="note" id="pAdvSum"></span></span></summary>
     <div class="f">
@@ -207,7 +207,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     </div>
    </div>
    <ul class="msgs" id="pmsgs"></ul>
-   <p class="note" style="margin-top:12px">P (kN) = 둘레 × t × τ ÷ 1000, τ ≈ 0.8 σb (알루미늄 0.65 σb). 클리어런스는 양쪽 합계의 일반 가이드이며 금형 제조사 표를 우선하세요.</p>
+   <p class="note" style="margin-top:12px">P (kN) = 둘레 × t × τ ÷ 1000, τ ≈ 0.8 σb (알미늄 0.65 σb). 클리어런스는 양쪽 합계의 일반 가이드이며 금형 제조사 표를 우선하세요.</p>
   </div>
  </div>
 </section>
@@ -338,9 +338,13 @@ const JPV=[4,6,7,8,10,12,14,16,18,20,25,32,40,50,63,80,100,125,160,200,250];
 const JPB=[2.8,4,5.0,5.5,7,8.5,10,11,13,14,17.5,22,28,35,45,57,71,89,113,140,175];
 const JPIR=[0.7,1,1.1,1.3,1.6,2,2.3,2.6,3,3.3,4,5,6.5,8,10,13,16,20,26,33,41];
 const ROWS=[[0.5,4,[40,30]],[0.6,4,[60,40,40,40]],[0.8,6,[70,70,50,40]],[1.0,6,[110,100,80,70,60]],[1.2,7,[140,120,100,80,70,60]],[1.4,8,[150,130,110,100,90,80]],[1.6,10,[170,150,130,110,100,90]],[2.0,12,[220,190,170,150,130,110]],[2.3,14,[250,230,190,170,150,120]],[2.6,16,[280,250,220,180,140]],[3.0,18,[340,300,240,190,150]],[3.2,20,[340,270,220,170,140]],[3.5,25,[330,260,200,160,130]],[4.0,25,[430,340,270,210,170]],[4.5,32,[440,340,270,210]],[5.0,32,[520,420,330,260,210]],[6,40,[600,480,380,300,240]],[7,63,[520,410,330,260]],[9,80,[670,540,430]],[10,80,[850,670,530,420]]];
-const MATS=[["연강 (표 기준, SS400·SPHC)",470,0.16,1],["SPCC 냉연강판",340,0.16,1],["SECC 전기아연도금",340,0.16,1],["SS400 열연",450,0.16,1],["SM490 용접구조용",530,0.17,1],["고장력 SPFH590",590,0.18,1.25],["SUS304 스테인리스",650,0.20,1.25],["SUS430 스테인리스",480,0.18,1.25],["AL5052-H32 알루미늄",230,0.15,1],["AL6061-T6 알루미늄",310,0.15,1.25],["AL1050 순알루미늄",100,0.15,1]];
+const MATS=[["연강 안전값 (표 기준)",470,0.16,1,"st"],["냉연 (SPCC)",340,0.16,1,"st"],["EGI 전기아연 (SECC)",340,0.16,1,"st"],["SS400 (구조용 철판)",450,0.16,1,"st"],["SM490 (용접구조용)",530,0.17,1,"st"],["고장력 (SPFH590)",590,0.18,1.25,"hs"],["스텐304 (SUS304)",650,0.20,1.25,"sus"],["스텐430 (SUS430)",480,0.18,1.25,"sus"],["알미늄 5052 (AL5052-H32)",230,0.15,1,"al"],["알미늄 6061 (AL6061-T6)",310,0.15,1.25,"al"],["알미늄 1050 (순알미늄)",100,0.15,1,"al"],["열연·흑피 (SPHC)",400,0.16,1,"st"],["산세 (SPHC-P)",400,0.16,1,"st"],["GI 용융아연 (SGCC)",370,0.16,1,"st"],["갈바륨 (SGLCC)",370,0.16,1,"st"]];
+const MCHIPS=[[1,"냉연"],[11,"열연(흑피)"],[12,"산세"],[2,"EGI"],[13,"GI"],[14,"갈바륨"],[3,"SS400"],[6,"스텐304"],[7,"스텐430"],[8,"알미늄"],[5,"고장력"],[0,"연강 안전값"]];
+const BMACH=[["BB4013",36,1260],["BB6013",55,1300],["BB6020",55,2100],["BH8525",85,2600]];
+const PMACH=[["M2044",20,6.35],["M2048",20,6.35],["M2548",25,6.35],["M2558",25,6.35],["M3048",30,6.35],["M3058",30,6.35]];
+const matInfo=i=>`${MATS[i][0]} · 인장강도 σb ${MATS[i][1]} N/mm²`;
 const KRV=[6,8,10,12,16,20,25,32,40,50,63,80,100,125,160,200];
-const DEF={mode:"bend",pmat:0,pt:2,shape:"c",pd:10,pa:20,pb:10,pw:8,pl:30,pper:60,pn:1,ptau:"",pmach:30,mat:0,sig:470,t:2,L:1000,ang:90,prof:"jp",vsel:"auto",meth:"air",flg:15,mach:80,mlen:2500,allow:1000,jpV:JPV.join(","),krV:KRV.join(","),jpA:"88",krA:"88",jpEq:"c142",krEq:"k650"};
+const DEF={mode:"bend",pmat:1,pt:2,shape:"c",pd:10,pa:20,pb:10,pw:8,pl:30,pper:60,pn:1,ptau:"",pmach:30,pmname:"M3048",pmaxT:6.35,mname:"BH8525",mat:1,sig:340,t:2,L:1000,ang:90,prof:"jp",vsel:"auto",meth:"air",flg:15,mach:85,mlen:2600,allow:1000,jpV:JPV.join(","),krV:KRV.join(","),jpA:"88",krA:"88",jpEq:"c142",krEq:"k650"};
 const KEY="pb-tonnage-v1";
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
@@ -386,10 +390,16 @@ function recommend(p){
 }
 
 function bindInputs(){
+ {const b=BMACH.find(x=>x[0]===S.mname);if(!b||b[1]!==+S.mach)S.mname="";const q=PMACH.find(x=>x[0]===S.pmname);if(!q||q[1]!==+S.pmach){S.pmname="";S.pmaxT=""}}
  $("mat").innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]} · σb ${m[1]}</option>`).join("");
- const MCH=[[0,"연강"],[1,"SPCC"],[3,"SS400"],[6,"SUS304"],[7,"SUS430"],[8,"AL5052"],[5,"고장력"]];
- $("matChips").innerHTML=MCH.map(([i,n])=>`<button type="button" data-m="${i}">${n}</button>`).join("");
+ $("matChips").innerHTML=MCHIPS.map(([i,n])=>`<button type="button" data-m="${i}">${n}</button>`).join("");
  $("matChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mat=$("mat").value=b.dataset.m;S.sig=$("sig").value=MATS[+S.mat][1];render()});
+ $("machChips").innerHTML=BMACH.map(([n,tn,l])=>`<button type="button" data-n="${n}">${n} · ${tn}t · ${l}</button>`).join("");
+ $("machChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=BMACH.find(x=>x[0]===b.dataset.n);S.mname=m[0];S.mach=$("mach").value=m[1];S.mlen=$("mlen").value=m[2];render()});
+ $("mach").addEventListener("input",()=>{S.mname=""});
+ $("pmachChips").innerHTML=PMACH.map(([n,tn])=>`<button type="button" data-n="${n}">${n} · ${tn}t</button>`).join("");
+ $("pmachChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=PMACH.find(x=>x[0]===b.dataset.n);S.pmname=m[0];S.pmaxT=m[2];S.pmach=$("pmach").value=m[1];pRender()});
+ $("pmach").addEventListener("input",()=>{S.pmname="";S.pmaxT=""});
  for(const c of document.querySelectorAll(".chips[data-for]")){const k=c.dataset.for;c.innerHTML=c.textContent.split(",").map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("");
   c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[k]=$(k).value=b.dataset.v;if(k==="t")S.vsel="auto";if(PIN.includes(k))pRender();else render()})}
  for(const k of ["mat","sig","t","L","ang","meth","flg","mach","mlen","allow","jpV","krV","jpA","krA","jpEq","krEq"]){
@@ -409,6 +419,8 @@ function render(){
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  for(const b of $("profSeg").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.v===S.prof);
  for(const b of $("matChips").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.m===+S.mat);
+ for(const b of $("machChips").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.n===S.mname);
+ $("matInfo").textContent=matInfo(+S.mat);
  for(const c of document.querySelectorAll(".chips[data-for]"))for(const b of c.querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.v===+S[c.dataset.for]&&S[c.dataset.for]!=="");
  $("advSum").textContent=`${MATS[+S.mat][0].split(" (")[0]} σb ${S.sig} · ${S.ang}° · ${S.prof==="jp"?"일제":"국산"} 금형 · V ${S.vsel==="auto"?"자동":S.vsel} · ${methName[S.meth]} · 플랜지 ${S.flg||"–"} · 허용 ${S.allow} kN/m`;
  const need=[["qT","t","판두께를"],["qL","L","절곡 길이를"],["qM","mach","절곡기 용량을"]],miss=need.filter(([,k])=>!(+S[k]>0));
@@ -425,7 +437,7 @@ function render(){
  const vUse=S.vsel==="auto"?(R.best?R.best.V:V.reduce((a,v)=>Math.abs(v-R.tg)<Math.abs(a-R.tg)?v:a,V[0])):+S.vsel;
  cur=evalDie(S.prof,vUse);
  const d=cur;
- $("resHead").textContent=`필요 가압력 · ${methName[S.meth]} · V${d.V} · ${S.prof==="jp"?"일제":"국산"} 기준`;
+ $("resHead").textContent=`필요 가압력 · ${S.mname?S.mname+" · ":""}${MATS[+S.mat][0].split(" (")[0]} · V${d.V}`;
  $("bigTon").innerHTML=`${f1(d.ton,1)}<small>ton</small>`;
  $("miniTon").textContent=f1(d.ton,1)+" ton";$("miniTxt").textContent=`절곡 · V${d.V} · ${f1(d.ton/S.mach*100,0)}%`;
  $("kv").innerHTML=[["합계 (kN)",f1(d.tot,1)],["1 m당",f1(d.pm,0)+" kN/m · "+f1(d.pm/KN_TON,1)+" ton/m"],["표 값 (일제표)",d.tab?d.tab+" kN/m ("+(d.tab/(d.pm/mult[S.meth])*100-100>=0?"+":"")+f1(d.tab/(d.pm/mult[S.meth])*100-100,1)+"%)":"해당 칸 없음"],["V / t",f1(d.vt,1)+" (목표 "+f1(R.tg/S.t,1)+"t = V"+f1(R.tg,1)+")"],["내측 R ir",f1(d.ir,1)+" mm"],["최소 플랜지 b",f1(d.b,1)+" mm"]].map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join("");
@@ -512,7 +524,7 @@ function buildChart(){
  $("birNote").textContent=`b 행은 V ÷ (2·sin45°) = 0.707V 를 반올림한 값으로 21칸 모두 최대 ${f1(bE,1)} mm 차이입니다. 90° 절곡에서 판이 다이 어깨에 걸리는 기하 조건 그대로입니다. ir 행은 V/6을 내림한 값(0.155~0.175V, 0.16V에서 최대 ${f1(iE*100,1)}%p 차이)으로, 에어 벤딩에서 내측 R이 V폭으로 정해진다는 경험식과 같습니다.`;
  $("tbl").addEventListener("click",e=>{const c=e.target.closest("td.c");if(!c)return;S.t=$("t").value=c.dataset.t;S.mat=$("mat").value=0;S.sig=$("sig").value=470;S.prof="jp";S.meth=$("meth").value="air";S.vsel=c.dataset.v;render();document.getElementById("calc").scrollIntoView({behavior:"smooth"})});
 }
-const MC=[[6,"SUS304","304"],[7,"SUS430","430"],[8,"AL5052-H32","5052"],[9,"AL6061-T6","6061"],[10,"AL1050","1050"]];
+const MC=[[6,"스텐304","304"],[7,"스텐430","430"],[8,"알미늄 5052","5052"],[9,"알미늄 6061","6061"],[10,"알미늄 1050","1050"]];
 const MCNOTE={6:"SUS304 규격 σb ≥ 520, 실측 보통 600~700",7:"SUS430 규격 σb ≥ 450",8:"A5052-H32 σb 215~265",9:"A6061-T6 σb ≥ 260, 보통 290~310",10:"A1050-H24 σb 약 95~125 (O재 약 70)"};
 const rnd=x=>x>=100?Math.round(x/10)*10:Math.max(5,Math.round(x/5)*5);
 function mcInit(){
@@ -527,7 +539,7 @@ function mcRender(){
  const m=MATS[S.mc],sig=+(S.mcs||m[1]),irk=m[2],kT=m[3];
  for(const b of $("mcSeg").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.v===S.mc);
  if(+$("mcSig").value!==sig)$("mcSig").value=sig;
- const name=MC.find(x=>x[0]===S.mc)[1],ratio=sig/470,isSus=S.mc<=7;
+ const name=MC.find(x=>x[0]===S.mc)[1],ratio=sig/470,isSus=mtype(S.mc)==="sus";
  $("mcTitle").textContent=`${name} 톤수표: 연강의 ${f1(ratio,2)}배`;
  $("mcLead").textContent=`${MCNOTE[S.mc]}. σb ${sig} N/mm²로 계산했습니다. 연강표(σb 470)와 같은 칸에 같은 식을 쓰므로 모든 값이 연강표 × ${f1(ratio,2)} 입니다. 현장에서 흔히 쓰는 경험 배수(스테인리스 약 1.5배, 알루미늄 5052 약 0.5배)와 비교해 보세요.`;
  const hdr=(cls,lab,arr)=>`<tr><th class="${cls}">${lab}</th>${arr.map(x=>`<th class="${cls}">${x}</th>`).join("")}</tr>`;
@@ -541,11 +553,12 @@ function mcRender(){
  $("mcFacts").innerHTML=[[f1(1.42*sig,0),"C·σb 상수 (연강 667)"],["× "+f1(ratio,2),"연강 대비 톤수"],["V ≈ "+f1(targetK(4,S.mc),0)+"t","추천 V폭 (t ≤ 8)"],["ir ≈ "+f1(irk,2)+"V","내측 R"+(isSus?" (스프링백 큼, 85~86° 다이)":"")],[f1(rnd(1.42*sig*4/V2),0)+" kN/m","예: t2.0 · V"+V2]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join("");
 }
 const PIN=["pt","pd","pa","pb","pw","pl","pper","pn","ptau","pmach"];
-function shearK(i){return i>=8?0.65:0.8}
-function clr(i){return i>=8?[10,15,"알루미늄"]:i===6||i===7?[20,30,"스테인리스"]:i===5?[20,25,"고장력강"]:[15,20,"연강"]}
-function minD(i){return i===6||i===7?2:i===5?1.5:1}
+const mtype=i=>MATS[i][4];
+function shearK(i){return mtype(i)==="al"?0.65:0.8}
+function clr(i){const y=mtype(i);return y==="al"?[10,15,"알미늄"]:y==="sus"?[20,30,"스텐"]:y==="hs"?[20,25,"고장력"]:[15,20,"철판"]}
+function minD(i){const y=mtype(i);return y==="sus"?2:y==="hs"?1.5:1}
 function pInit(){
- $("pMatChips").innerHTML=[[0,"연강"],[1,"SPCC"],[2,"SECC"],[3,"SS400"],[6,"SUS304"],[7,"SUS430"],[8,"AL5052"],[5,"고장력"]].map(([i,n])=>`<button type="button" data-m="${i}">${n}</button>`).join("");
+ $("pMatChips").innerHTML=MCHIPS.map(([i,n])=>`<button type="button" data-m="${i}">${n}</button>`).join("");
  $("pMatChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.pmat=+b.dataset.m;pRender()});
  for(const b of $("pShape").querySelectorAll("button"))b.addEventListener("click",()=>{S.shape=b.dataset.v;pRender()});
  for(const k of PIN){$(k).value=S[k];$(k).addEventListener("input",()=>{S[k]=$(k).value;pRender()})}
@@ -554,6 +567,8 @@ let pcur=null;
 function pRender(){
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  for(const b of $("pMatChips").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.m===+S.pmat);
+ for(const b of $("pmachChips").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.n===S.pmname);
+ $("pMatInfo").textContent=matInfo(+S.pmat)+` · 전단강도 약 ${f1(shearK(+S.pmat)*MATS[+S.pmat][1],0)}`;
  for(const b of $("pShape").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.v===S.shape);
  for(const d of $("pDims").querySelectorAll("[data-s]"))d.hidden=d.dataset.s!==S.shape;
  for(const c of document.querySelectorAll("#punch .chips[data-for]"))for(const b of c.querySelectorAll("button"))b.setAttribute("aria-pressed",S[c.dataset.for]!==""&&+b.dataset.v===+S[c.dataset.for]);
@@ -568,7 +583,7 @@ function pRender(){
  if(need.some(x=>!x[1])){pcur=null;$("pBig").innerHTML="–<small>ton</small>";$("pkv").innerHTML="";$("psec").innerHTML="";$("pm1").querySelector(".fl").style.width="0";$("pm1").querySelector("b").textContent="";$("pmsgs").innerHTML='<li class="e">보라색 필수 칸을 채우면 바로 계산됩니다.</li>';mini();return}
  const kN=per*t*tau/1000*n,ton=kN/KN_TON,[c1,c2,cn]=clr(m),cMid=(c1+c2)/2/100*t;
  pcur={ton,kN,per,tau,t,n,sh,minSide};
- $("pHead").textContent=`필요 타발력 · ${MATS[m][0].split(" (")[0]} t${t}${n>1?" · "+n+"개 동시":""}`;
+ $("pHead").textContent=`필요 타발력 · ${S.pmname?S.pmname+" · ":""}${MATS[m][0].split(" (")[0]} t${t}${n>1?" · "+n+"개 동시":""}`;
  $("pBig").innerHTML=`${f1(ton,1)}<small>ton</small>`;
  const kv=[["합계 (kN)",f1(kN,1)],["자르는 둘레",f1(per,1)+" mm"+(n>1?" × "+n:"")],["전단강도 τ",f1(tau,0)+" N/mm²"],["클리어런스 ("+cn+")",c1+"~"+c2+"% · "+f1(c1/100*t,2)+"~"+f1(c2/100*t,2)+" mm"]];
  if(sh==="c")kv.push(["다이 지름 (권장)","약 "+f1(v("pd")+cMid,2)+" mm"]);
@@ -577,6 +592,7 @@ function pRender(){
  const ms=[];
  if(ton>v("pmach"))ms.push(`<li class="e">펀칭기 용량을 넘습니다. 동시 타발 수를 줄이거나, 나눠 치기(니블링) 또는 전단각 펀치를 쓰세요.</li>`);
  else if(ton>0.8*v("pmach"))ms.push(`<li class="w">용량의 80%를 넘습니다. 금형 마모·두께 편차 여유가 작습니다.</li>`);
+ if(S.pmname&&+S.pmaxT>0&&t>+S.pmaxT)ms.push(`<li class="e">${S.pmname} 최대 가공 두께 ${S.pmaxT} mm(공개 자료)를 넘습니다.</li>`);
  if(minSide>0&&minSide<minD(m)*t)ms.push(`<li class="e">구멍(최소 ${f1(minSide,1)} mm)이 판두께의 ${minD(m)}배보다 작아 펀치가 부러지기 쉽습니다.</li>`);
  if(!ms.length)ms.push("<li>용량과 최소 구멍 크기 조건을 만족합니다.</li>");
  $("pmsgs").innerHTML=ms.join("");
