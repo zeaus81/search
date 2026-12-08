@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>절곡 톤수·다이 선정</title>
-<meta name="claude:search" content="프레스 브레이크(절곡기) 톤수 계산과 V다이 선정 계산기. 판두께·재질·절곡 길이를 넣으면 필요 톤수, 추천 V폭, 내측 R, 최소 플랜지 길이를 계산하고 일제(아마다 타입) 표준과 국산 범용 다이 시리즈를 나란히 비교한다. 일반 연강판 톤수표를 공식으로 검증한 표, 전개장(굽힘 공제) 계산, 계산식 정리를 담은 금형 카탈로그 스타일의 페이지.">
+<meta name="claude:search" content="프레스 브레이크(절곡기) 톤수 계산과 V다이 선정 계산기. 판두께·재질·절곡 길이를 넣으면 필요 톤수, 추천 V폭, 내측 R, 최소 플랜지 길이를 계산하고 일제(아마다 타입) 표준과 국산 범용 다이 시리즈를 나란히 비교한다. 일반 연강판 톤수표를 공식으로 검증한 표와 스테인리스(SUS304·SUS430)·알루미늄(5052·6061·1050) 톤수표, 전개장(굽힘 공제) 계산, 계산식 정리를 담은 금형 카탈로그 스타일의 페이지.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -75,6 +75,7 @@ tr.rec td{background:var(--vioL);font-weight:700}
 .chart td.c{background:var(--bluL);cursor:pointer}
 .chart td.c.d1{background:var(--oraL)}.chart td.c.d2{background:var(--badL)}
 .chart td.sel{outline:2px solid var(--vio)}
+.chart td.c.tg{background:var(--vio);color:#fff;font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:10px 0}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin:14px 0}
@@ -99,7 +100,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </header>
 <nav class="scroll" aria-label="섹션">
- <a href="#calc">톤수 계산</a><a href="#compare">국산·일제 다이 비교</a><a href="#chart">톤수표 검증</a><a href="#flat">전개장 계산</a><a href="#formula">계산식 정리</a>
+ <a href="#calc">톤수 계산</a><a href="#compare">국산·일제 다이 비교</a><a href="#chart">톤수표 검증</a><a href="#matchart">SUS·AL 톤수표</a><a href="#flat">전개장 계산</a><a href="#formula">계산식 정리</a>
 </nav>
 
 <section class="band" id="calc">
@@ -183,7 +184,22 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
-<section class="band" id="flat" style="background:var(--panel)">
+<section class="band" id="matchart" style="background:var(--panel)">
+ <div class="wrap">
+  <h2 id="mcTitle">스테인리스·알루미늄 톤수표</h2>
+  <p class="lead" id="mcLead"></p>
+  <div class="f" style="max-width:760px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin:12px 0">
+   <div><label>재질</label><div class="seg" id="mcSeg"></div></div>
+   <div><label for="mcSig">인장강도 σb (N/mm²)</label><input id="mcSig" type="number" step="10" min="50" inputmode="decimal"></div>
+  </div>
+  <div class="facts" id="mcFacts"></div>
+  <div class="legend"><span><i style="background:var(--bluL)"></i>kN/m (V/t 6~13)</span><span><i style="background:var(--vio)"></i>행마다 추천 V (목표 V/t)</span><span><i style="background:var(--bluL)"></i>b 최소 플랜지</span><span><i style="background:var(--oraL)"></i>ir 내측 R (재질 계수)</span></div>
+  <div class="scroll"><table class="chart" id="mcTbl"></table></div>
+  <p class="note" style="margin-top:10px">이 표는 카탈로그 원본이 아니라 연강표와 같은 식 P = 1.42 × σb × t² / V 로 계산한 값입니다(100 이상은 10, 미만은 5 단위 반올림). σb는 재질 규격 범위 안의 대표값이니 밀시트(성적서) 값으로 바꿔 넣으면 그 소재에 맞는 표가 됩니다. 셀을 누르면 위 계산기에 그 조건이 들어갑니다. kN/m ÷ 9.807 = ton/m.</p>
+ </div>
+</section>
+
+<section class="band" id="flat">
  <div class="wrap">
   <h2>전개장(펼친 길이) 계산</h2>
   <p class="lead">바깥 치수와 굽힘 공제(BD)로 펼친 길이를 구합니다. 중립축 계수 K는 DIN 6935 식에서 자동으로 구하거나 직접 넣습니다.</p>
@@ -404,6 +420,34 @@ function buildChart(){
  $("birNote").textContent=`b 행은 V ÷ (2·sin45°) = 0.707V 를 반올림한 값으로 21칸 모두 최대 ${f1(bE,1)} mm 차이입니다. 90° 절곡에서 판이 다이 어깨에 걸리는 기하 조건 그대로입니다. ir 행은 V/6을 내림한 값(0.155~0.175V, 0.16V에서 최대 ${f1(iE*100,1)}%p 차이)으로, 에어 벤딩에서 내측 R이 V폭으로 정해진다는 경험식과 같습니다.`;
  $("tbl").addEventListener("click",e=>{const c=e.target.closest("td.c");if(!c)return;S.t=$("t").value=c.dataset.t;S.mat=$("mat").value=0;S.sig=$("sig").value=470;S.prof="jp";S.meth=$("meth").value="air";S.vsel=c.dataset.v;render();document.getElementById("calc").scrollIntoView({behavior:"smooth"})});
 }
+const MC=[[6,"SUS304","304"],[7,"SUS430","430"],[8,"AL5052-H32","5052"],[9,"AL6061-T6","6061"],[10,"AL1050","1050"]];
+const MCNOTE={6:"SUS304 규격 σb ≥ 520, 실측 보통 600~700",7:"SUS430 규격 σb ≥ 450",8:"A5052-H32 σb 215~265",9:"A6061-T6 σb ≥ 260, 보통 290~310",10:"A1050-H24 σb 약 95~125 (O재 약 70)"};
+const rnd=x=>x>=100?Math.round(x/10)*10:Math.max(5,Math.round(x/5)*5);
+function mcInit(){
+ if(S.mc==null)S.mc=6;
+ $("mcSeg").innerHTML=MC.map(([i,n])=>`<button type="button" data-v="${i}">${n}</button>`).join("");
+ for(const b of $("mcSeg").querySelectorAll("button"))b.addEventListener("click",()=>{S.mc=+b.dataset.v;S.mcs=MATS[S.mc][1];mcRender();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+ $("mcSig").addEventListener("input",()=>{S.mcs=+$("mcSig").value;mcRender();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+ $("mcTbl").addEventListener("click",e=>{const c=e.target.closest("td.c");if(!c)return;S.mat=$("mat").value=S.mc;S.sig=$("sig").value=S.mcs;S.t=$("t").value=c.dataset.t;S.prof="jp";S.meth=$("meth").value="air";S.vsel=c.dataset.v;render();$("calc").scrollIntoView({behavior:"smooth"})});
+ mcRender();
+}
+function mcRender(){
+ const m=MATS[S.mc],sig=+(S.mcs||m[1]),irk=m[2],kT=m[3];
+ for(const b of $("mcSeg").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.v===S.mc);
+ if(+$("mcSig").value!==sig)$("mcSig").value=sig;
+ const name=MC.find(x=>x[0]===S.mc)[1],ratio=sig/470,isSus=S.mc<=7;
+ $("mcTitle").textContent=`${name} 톤수표: 연강의 ${f1(ratio,2)}배`;
+ $("mcLead").textContent=`${MCNOTE[S.mc]}. σb ${sig} N/mm²로 계산했습니다. 연강표(σb 470)와 같은 칸에 같은 식을 쓰므로 모든 값이 연강표 × ${f1(ratio,2)} 입니다. 현장에서 흔히 쓰는 경험 배수(스테인리스 약 1.5배, 알루미늄 5052 약 0.5배)와 비교해 보세요.`;
+ const hdr=(cls,lab,arr)=>`<tr><th class="${cls}">${lab}</th>${arr.map(x=>`<th class="${cls}">${x}</th>`).join("")}</tr>`;
+ let h=hdr("hv","V",JPV)+hdr("hb","b",JPB)+hdr("hi","ir",JPV.map(V=>f1(V*irk,1)));
+ for(const [t] of ROWS){
+  const tg=targetK(t,S.mc)*t;let best=null;
+  JPV.forEach(V=>{const r=V/t;if(r>=6&&r<=13&&(best==null||Math.abs(Math.log(V/tg))<Math.abs(Math.log(best/tg))))best=V});
+  h+=`<tr><th class="ht">${t}</th>${JPV.map(V=>{const r=V/t;if(r<6||r>13)return"<td></td>";const p=1.42*sig*t*t/V;return`<td class="c${V===best?" tg":""}" data-t="${t}" data-v="${V}" title="${f1(p,1)} kN/m · ${f1(p/KN_TON,2)} ton/m · V/t ${f1(r,1)}">${rnd(p)}</td>`}).join("")}</tr>`}
+ $("mcTbl").innerHTML=h;
+ const t2=2,V2=JPV.reduce((a,V)=>Math.abs(V-targetK(t2,S.mc)*t2)<Math.abs(a-targetK(t2,S.mc)*t2)?V:a);
+ $("mcFacts").innerHTML=[[f1(1.42*sig,0),"C·σb 상수 (연강 667)"],["× "+f1(ratio,2),"연강 대비 톤수"],["V ≈ "+f1(targetK(4,S.mc),0)+"t","추천 V폭 (t ≤ 8)"],["ir ≈ "+f1(irk,2)+"V","내측 R"+(isSus?" (스프링백 큼, 85~86° 다이)":"")],[f1(rnd(1.42*sig*4/V2),0)+" kN/m","예: t2.0 · V"+V2]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join("");
+}
 function markCell(){for(const c of document.querySelectorAll("#tbl td.sel"))c.classList.remove("sel");if(S.prof==="jp"&&cur){const c=document.querySelector(`#tbl td.c[data-t="${+S.t}"][data-v="${cur.V}"]`);if(c)c.classList.add("sel")}}
 
 function flat(){
@@ -420,7 +464,7 @@ function flat(){
 }
 function parseListKeep(s){return String(s).split(/[,\s]+/).filter(x=>x!=="").map(Number).filter(x=>Number.isFinite(x)&&x>0)}
 
-bindInputs();buildChart();render();
+bindInputs();buildChart();mcInit();render();
 }
 </script>
 </body>
