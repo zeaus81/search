@@ -144,7 +144,6 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
      <div><label for="sig">인장강도 σb (N/mm²)</label><input id="sig" type="number" step="10" inputmode="decimal"></div>
      <div><label for="ang">절곡 각도 (내각 °)</label><input id="ang" type="number" step="1" min="30" max="175" inputmode="decimal"></div>
      <div><label for="vsel">V폭 선택</label><select id="vsel"></select></div>
-     <div><label for="meth">절곡 방식</label><select id="meth"><option value="air">에어 벤딩</option><option value="bot">바텀 (밑바닥 누름)</option><option value="coin">코이닝</option></select></div>
      <div><label for="flg">제품 최소 플랜지 (mm)</label><input id="flg" type="number" step="0.5" min="0" inputmode="decimal"></div>
      <div><label for="mlen">절곡기 최대 길이 (mm)</label><input id="mlen" type="number" step="50" min="100" inputmode="decimal"></div>
      <div class="w"><label for="allow">다이 허용하중 (kN/m)</label><input id="allow" type="number" step="50" min="50" inputmode="decimal"></div>
@@ -316,7 +315,7 @@ function bindInputs(){
  $("pmach").addEventListener("input",()=>{S.pmname="";S.pmaxT=""});
  for(const c of document.querySelectorAll(".chips[data-for]")){const k=c.dataset.for;c.innerHTML=c.textContent.split(",").map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("");
   c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[k]=$(k).value=b.dataset.v;if(k==="t")S.vsel="auto";if(PIN.includes(k))pRender();else render()})}
- for(const k of ["mat","sig","t","L","ang","meth","flg","mach","mlen","allow","jpV"].filter(k=>$(k))){
+ for(const k of ["mat","sig","t","L","ang","flg","mach","mlen","allow","jpV"].filter(k=>$(k))){
   const el=$(k);el.value=S[k];
   el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{S[k]=el.value;if(k==="mat")S.sig=$("sig").value=MATS[+el.value][1];render()});
  }
@@ -334,7 +333,7 @@ function render(){
  for(const b of $("machChips").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.n===S.mname);
  $("matInfo").textContent=matInfo(+S.mat);
  for(const c of document.querySelectorAll(".chips[data-for]"))for(const b of c.querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.v===+S[c.dataset.for]&&S[c.dataset.for]!=="");
- $("advSum").textContent=`${MATS[+S.mat][0].split(" (")[0]} σb ${S.sig} · ${S.ang}° · V ${S.vsel==="auto"?"자동":S.vsel} · ${methName[S.meth]} · 플랜지 ${S.flg||"–"} · 허용 ${S.allow} kN/m`;
+ $("advSum").textContent=`${MATS[+S.mat][0].split(" (")[0]} σb ${S.sig} · ${S.ang}° · V ${S.vsel==="auto"?"자동":S.vsel} · 플랜지 ${S.flg||"–"} · 허용 ${S.allow} kN/m`;
  const need=[["qT","t","판두께를"],["qL","L","절곡 길이를"],["qM","mach","절곡기 용량을"]],miss=need.filter(([,k])=>!(+S[k]>0));
  for(const [id,k] of need){const f=$(id),m=!(+S[k]>0);f.classList.toggle("miss",m);let e=f.querySelector(".err");if(m&&!e){e=document.createElement("span");e.className="err";e.textContent="입력하세요";f.querySelector("label").append(e)}if(!m&&e)e.remove()}
  if(miss.length||!(+S.sig>0)){
@@ -360,7 +359,7 @@ function render(){
  if(+S.L<+S.mlen*0.3&&d.ton>S.mach*0.3)ms.push(`<li class="w">짧은 부품에 큰 하중: 램 중앙에 걸고, 허용하중을 길이 비례(기계 톤 × L / 최대 길이 = ${f1(S.mach*S.L/S.mlen,1)} ton)로 확인하세요.</li>`);
  if(!ms.length)ms.push(`<li>톤수, 플랜지, 다이 허용하중, 각도 조건을 모두 만족합니다.</li>`);
  $("msgs").innerHTML=ms.join("");
- summary=`[절곡 계산] ${MATS[+S.mat][0]} σb${S.sig} t${S.t} L${S.L} ${S.ang}° ${methName[S.meth]} V${d.V} → ${f1(d.ton,1)} ton (${f1(d.tot,1)} kN, ${f1(d.pm,0)} kN/m), ir ${f1(d.ir,1)}, b ${f1(d.b,1)}`;
+ summary=`[절곡 계산] ${MATS[+S.mat][0]} σb${S.sig} t${S.t} L${S.L} ${S.ang}° V${d.V} → ${f1(d.ton,1)} ton (${f1(d.tot,1)} kN, ${f1(d.pm,0)} kN/m), ir ${f1(d.ir,1)}, b ${f1(d.b,1)}`;
  draw();tcRender();
  if(!$("fT").value){$("fT").value=S.t;$("fR").value=+f1(d.ir,2)}
  flat();markCell();
@@ -401,14 +400,14 @@ function draw(){
  <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,0 L5,10Z" fill="var(--vio)"/></marker></defs>
  ${lab(ax+pw/2+24,34,f1(d.ton,1)+" ton","start","var(--vio)")}
  ${lab(cx+dw/2-8,dieTop+dh-24,A+"° 다이","end")}
- ${lab(16,H-14,ang+"° · "+methName[S.meth],"start")}`;
+ ${lab(16,H-14,ang+"° 에어 벤딩","start")}`;
 }
 const ro=new ResizeObserver(draw);ro.observe($("figBox"));
 
 function tcInit(){
  $("tcChips").innerHTML=MCHIPS.map(([i,n])=>`<button type="button" data-m="${i}">${n}</button>`).join("");
  $("tcChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mat=$("mat").value=b.dataset.m;S.sig=$("sig").value=MATS[+S.mat][1];render()});
- $("tbl").addEventListener("click",e=>{const c=e.target.closest("td.c");if(!c)return;S.t=$("t").value=c.dataset.t;S.meth=$("meth").value="air";S.vsel=c.dataset.v;render();$("calc").scrollIntoView({behavior:"smooth"})});
+ $("tbl").addEventListener("click",e=>{const c=e.target.closest("td.c");if(!c)return;S.t=$("t").value=c.dataset.t;S.vsel=c.dataset.v;render();$("calc").scrollIntoView({behavior:"smooth"})});
 }
 function tcRender(){
  const m=+S.mat,sig=+S.sig>0?+S.sig:MATS[m][1],irk=MATS[m][2],orig=m===0&&+S.sig===470;
@@ -417,7 +416,7 @@ function tcRender(){
  $("tcInfo").textContent=`${matInfo(m).split(" · ")[0]} · 인장강도 ${sig} N/mm² · 연강 안전값의 ${f1(sig/470,2)}배`;
  const hdr=(cls,lab,arr)=>`<tr><th class="${cls}">${lab}</th>${arr.map(x=>`<th class="${cls}">${x}</th>`).join("")}</tr>`;
  let h=hdr("hv","V",JPV)+hdr("hb","b",JPB)+hdr("hi","ir",orig?JPIR:JPV.map(V=>f1(V*irk,1)));
- for(const [t,sv,vals] of ROWS){
+ for(const [t,sv,vals] of ROWS.filter(r=>r[0]>=0.8)){
   const tg=targetK(t,m)*t,i0=JPV.indexOf(sv);let best=null;
   const val=(V,i)=>{if(orig){const k=i-i0;return k>=0&&k<vals.length?vals[k]/KN_TON:null}const r=V/t;return r>=6&&r<=13?1.42*sig*t*t/V/KN_TON:null};
   JPV.forEach((V,i)=>{if(val(V,i)!=null&&(best==null||Math.abs(Math.log(V/tg))<Math.abs(Math.log(best/tg))))best=V});
@@ -502,7 +501,7 @@ function flat(){
 }
 function parseListKeep(s){return String(s).split(/[,\s]+/).filter(x=>x!=="").map(Number).filter(x=>Number.isFinite(x)&&x>0)}
 
-S.prof="jp";bindInputs();tcInit();pInit();render();pRender();
+S.prof="jp";S.meth="air";bindInputs();tcInit();pInit();render();pRender();
 }
 </script>
 </body>
