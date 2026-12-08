@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>절곡 톤수·다이 선정</title>
-<meta name="claude:search" content="프레스 브레이크(절곡기) 톤수 계산과 V다이 선정 계산기. 판두께·재질·절곡 길이를 넣으면 필요 톤수, 추천 V폭, 내측 R, 최소 플랜지 길이를 계산하고 일제(아마다 타입) 표준과 국산 범용 다이 시리즈를 나란히 비교한다. 일반 연강판 톤수표를 공식으로 검증한 표와 스테인리스(SUS304·SUS430)·알루미늄(5052·6061·1050) 톤수표, 전개장(굽힘 공제) 계산, 계산식 정리를 담은 금형 카탈로그 스타일의 페이지.">
+<meta name="claude:search" content="프레스 브레이크(절곡기) 톤수 계산과 V다이 선정 계산기. 필수 입력 4가지(재질·판두께·절곡 길이·절곡기 용량)를 강조하고 빠른 선택 버튼으로 고르면 필요 톤수, 추천 V폭, 내측 R, 최소 플랜지 길이를 계산하고 일제(아마다 타입) 표준과 국산 범용 다이 시리즈를 나란히 비교한다. 일반 연강판 톤수표를 공식으로 검증한 표와 스테인리스(SUS304·SUS430)·알루미늄(5052·6061·1050) 톤수표, 전개장(굽힘 공제) 계산, 계산식 정리를 담은 금형 카탈로그 스타일의 페이지.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +43,20 @@ button:hover{border-color:var(--vio)}
 .seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px}
 .seg button{flex:1;border:0;min-height:38px;padding:4px 6px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--vio);color:#fff}
+.req{border:2px solid var(--vio);background:color-mix(in srgb,var(--vioL) 45%,var(--bg))}
+.fld{margin-top:12px}
+.fld label{color:var(--ink);font-weight:700;font-size:15px}
+.fld em{font-style:normal;font-size:12px;font-weight:700;background:var(--vio);color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.fld input{border:2px solid var(--vio);font-size:18px;font-weight:700;font-family:Archivo,"Noto Sans KR",sans-serif}
+.fld.miss input,.fld.miss .chips{outline:2px solid var(--bad);outline-offset:2px;border-radius:8px}
+.fld.miss em{background:var(--bad)}
+.fld .err{color:var(--bad);font-size:14px;font-weight:700;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:40px;padding:4px 11px;font-size:14px;border-radius:999px;font-family:Archivo,"Noto Sans KR",sans-serif}
+.chips button[aria-pressed=true]{background:var(--vio);border-color:var(--vio);color:#fff}
+.adv{margin-top:12px}
+.adv summary span{display:block}
+.adv summary .note{display:block;font-weight:400;font-size:13px}
 .res{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch}
 .fig{position:relative;min-height:360px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(var(--bg),var(--panel))}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -85,7 +99,8 @@ tr.rec td{background:var(--vioL);font-weight:700}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}
 .note{font-size:14px;color:var(--mut)}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.top>.inputs{order:2}}
+#mini{display:none}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}#mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;justify-content:space-between;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--vio);color:#fff;text-decoration:none;font-size:14px}#mini b{font:800 24px Archivo,sans-serif}body{padding-bottom:64px}}
 @media(max-width:720px){.res,.two,.cols{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mut)}}
 @media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
@@ -105,25 +120,32 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <section class="band" id="calc">
  <div class="wrap top">
-  <div class="inputs panel">
-   <div class="f">
-    <div class="w"><label for="mat">재질</label><select id="mat"></select></div>
-    <div><label for="sig">인장강도 σb (N/mm²)</label><input id="sig" type="number" step="10" inputmode="decimal"></div>
-    <div><label for="t">판두께 t (mm)</label><input id="t" type="number" step="0.1" min="0.3" inputmode="decimal"></div>
-    <div><label for="L">절곡 길이 L (mm)</label><input id="L" type="number" step="10" min="1" inputmode="decimal"></div>
-    <div><label for="ang">절곡 각도 (내각 °)</label><input id="ang" type="number" step="1" min="30" max="175" inputmode="decimal"></div>
-    <div class="w"><label>금형 기준</label><div class="seg" id="profSeg"><button type="button" data-v="jp" aria-pressed="true">일제 (아마다 타입)</button><button type="button" data-v="kr" aria-pressed="false">국산 범용</button></div></div>
-    <div><label for="vsel">V폭 선택</label><select id="vsel"></select></div>
-    <div><label for="meth">절곡 방식</label><select id="meth"><option value="air">에어 벤딩</option><option value="bot">바텀 (밑바닥 누름)</option><option value="coin">코이닝</option></select></div>
-    <div><label for="flg">제품 최소 플랜지 (mm)</label><input id="flg" type="number" step="0.5" min="0" inputmode="decimal"></div>
-    <div><label for="mach">절곡기 용량 (ton)</label><input id="mach" type="number" step="5" min="1" inputmode="decimal"></div>
-    <div><label for="mlen">절곡기 최대 길이 (mm)</label><input id="mlen" type="number" step="50" min="100" inputmode="decimal"></div>
-    <div><label for="allow">다이 허용하중 (kN/m)</label><input id="allow" type="number" step="50" min="50" inputmode="decimal"></div>
-    <div class="w" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="reset">기본값으로</button><button type="button" id="copy">결과 복사</button></div>
+  <div class="inputs">
+   <div class="panel req">
+    <h3>필수 입력 <span class="note">4가지만 넣으면 계산됩니다</span></h3>
+    <div class="fld" id="qMat"><label>① 재질 <em>필수</em></label><div class="chips" id="matChips"></div></div>
+    <div class="fld" id="qT"><label for="t">② 판두께 t (mm) <em>필수</em></label><input id="t" type="number" step="0.1" min="0.3" inputmode="decimal" placeholder="예: 2.0"><div class="chips" data-for="t">0.8,1.0,1.2,1.6,2.0,2.3,3.2,4.5,6,9</div></div>
+    <div class="fld" id="qL"><label for="L">③ 절곡 길이 L (mm) <em>필수</em></label><input id="L" type="number" step="10" min="1" inputmode="decimal" placeholder="예: 1000"><div class="chips" data-for="L">300,500,1000,1500,2000,2500,3000</div></div>
+    <div class="fld" id="qM"><label for="mach">④ 절곡기 용량 (ton) <em>필수</em></label><input id="mach" type="number" step="5" min="1" inputmode="decimal" placeholder="예: 80"><div class="chips" data-for="mach">35,50,80,100,135,170,220</div></div>
    </div>
+   <details class="panel adv" id="adv"><summary><span>선택 입력 <span class="note" id="advSum"></span></span></summary>
+    <p class="note" style="margin:0 0 10px">비워두면 기본값으로 계산합니다. 바꿀 때만 여세요.</p>
+    <div class="f">
+     <div class="w"><label for="mat">전체 재질 목록</label><select id="mat"></select></div>
+     <div><label for="sig">인장강도 σb (N/mm²)</label><input id="sig" type="number" step="10" inputmode="decimal"></div>
+     <div><label for="ang">절곡 각도 (내각 °)</label><input id="ang" type="number" step="1" min="30" max="175" inputmode="decimal"></div>
+     <div class="w"><label>금형 기준</label><div class="seg" id="profSeg"><button type="button" data-v="jp" aria-pressed="true">일제 (아마다 타입)</button><button type="button" data-v="kr" aria-pressed="false">국산 범용</button></div></div>
+     <div><label for="vsel">V폭 선택</label><select id="vsel"></select></div>
+     <div><label for="meth">절곡 방식</label><select id="meth"><option value="air">에어 벤딩</option><option value="bot">바텀 (밑바닥 누름)</option><option value="coin">코이닝</option></select></div>
+     <div><label for="flg">제품 최소 플랜지 (mm)</label><input id="flg" type="number" step="0.5" min="0" inputmode="decimal"></div>
+     <div><label for="mlen">절곡기 최대 길이 (mm)</label><input id="mlen" type="number" step="50" min="100" inputmode="decimal"></div>
+     <div class="w"><label for="allow">다이 허용하중 (kN/m)</label><input id="allow" type="number" step="50" min="50" inputmode="decimal"></div>
+    </div>
+   </details>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="reset">기본값으로</button><button type="button" id="copy">결과 복사</button></div>
   </div>
   <div>
-   <div class="res">
+   <div class="res" id="res">
     <div class="fig" id="figBox"><svg id="sec" role="img" aria-label="펀치와 V다이 단면도"></svg></div>
     <div>
      <div class="note" id="resHead">필요 가압력</div>
@@ -256,6 +278,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  </div>
 </section>
 
+<a id="mini" href="#res"><span id="miniTxt">결과</span><b id="miniTon">–</b></a>
 <script>
 {
 const JPV=[4,6,7,8,10,12,14,16,18,20,25,32,40,50,63,80,100,125,160,200,250];
@@ -311,6 +334,11 @@ function recommend(p){
 
 function bindInputs(){
  $("mat").innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]} · σb ${m[1]}</option>`).join("");
+ const MCH=[[0,"연강"],[1,"SPCC"],[3,"SS400"],[6,"SUS304"],[7,"SUS430"],[8,"AL5052"],[5,"고장력"]];
+ $("matChips").innerHTML=MCH.map(([i,n])=>`<button type="button" data-m="${i}">${n}</button>`).join("");
+ $("matChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mat=$("mat").value=b.dataset.m;S.sig=$("sig").value=MATS[+S.mat][1];render()});
+ for(const c of document.querySelectorAll(".chips[data-for]")){const k=c.dataset.for;c.innerHTML=c.textContent.split(",").map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("");
+  c.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[k]=$(k).value=b.dataset.v;if(k==="t")S.vsel="auto";render()})}
  for(const k of ["mat","sig","t","L","ang","meth","flg","mach","mlen","allow","jpV","krV","jpA","krA","jpEq","krEq"]){
   const el=$(k);el.value=S[k];
   el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{S[k]=el.value;if(k==="mat")S.sig=$("sig").value=MATS[+el.value][1];render()});
@@ -320,13 +348,23 @@ function bindInputs(){
  $("reset").addEventListener("click",()=>{S={...DEF};for(const k in DEF){const el=$(k);if(el)el.value=S[k]}render()});
  $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="복사 안 됨"}setTimeout(()=>$("copy").textContent="결과 복사",1500)});
  for(const k of ["dims","angs","fT","fR","fK"])$(k).addEventListener("input",flat);
- $("syncF").addEventListener("click",()=>{$("fT").value=S.t;$("fR").value=+f1(cur.ir,2);flat()});
+ $("syncF").addEventListener("click",()=>{if(!cur)return;$("fT").value=S.t;$("fR").value=+f1(cur.ir,2);flat()});
 }
 let cur=null,summary="";
 
 function render(){
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  for(const b of $("profSeg").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.v===S.prof);
+ for(const b of $("matChips").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.m===+S.mat);
+ for(const c of document.querySelectorAll(".chips[data-for]"))for(const b of c.querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.v===+S[c.dataset.for]&&S[c.dataset.for]!=="");
+ $("advSum").textContent=`${MATS[+S.mat][0].split(" (")[0]} σb ${S.sig} · ${S.ang}° · ${S.prof==="jp"?"일제":"국산"} 금형 · V ${S.vsel==="auto"?"자동":S.vsel} · ${methName[S.meth]} · 플랜지 ${S.flg||"–"} · 허용 ${S.allow} kN/m`;
+ const need=[["qT","t","판두께를"],["qL","L","절곡 길이를"],["qM","mach","절곡기 용량을"]],miss=need.filter(([,k])=>!(+S[k]>0));
+ for(const [id,k] of need){const f=$(id),m=!(+S[k]>0);f.classList.toggle("miss",m);let e=f.querySelector(".err");if(m&&!e){e=document.createElement("span");e.className="err";e.textContent="입력하세요";f.querySelector("label").append(e)}if(!m&&e)e.remove()}
+ if(miss.length||!(+S.sig>0)){
+  $("resHead").textContent="필요 가압력";$("bigTon").innerHTML="–<small>ton</small>";$("miniTon").textContent="–";$("miniTxt").textContent="필수 입력을 채우세요";$("kv").innerHTML="";$("sec").innerHTML="";cur=null;
+  for(const id of ["m1","m2"]){$(id).querySelector(".fl").style.width="0";$(id).querySelector("b").textContent=""}
+  $("msgs").innerHTML=(miss.length?miss:[[0,0,"인장강도 σb를"]]).map(m=>`<li class="e">${m[2]} 입력하면 바로 계산됩니다.</li>`).join("");
+  return}
  const R=recommend(S.prof),V=profile(S.prof).V;
  $("vsel").innerHTML=`<option value="auto">자동 추천${R.best?" (V"+R.best.V+")":""}</option>`+V.map(v=>`<option value="${v}">V${v} · ${f1(v/S.t)}t</option>`).join("");
  if(S.vsel!=="auto"&&!V.includes(+S.vsel))S.vsel="auto";
@@ -336,6 +374,7 @@ function render(){
  const d=cur;
  $("resHead").textContent=`필요 가압력 · ${methName[S.meth]} · V${d.V} · ${S.prof==="jp"?"일제":"국산"} 기준`;
  $("bigTon").innerHTML=`${f1(d.ton,1)}<small>ton</small>`;
+ $("miniTon").textContent=f1(d.ton,1)+" ton";$("miniTxt").textContent=`V${d.V} · ir ${f1(d.ir,1)} · b ${f1(d.b,1)} · 용량 ${f1(d.ton/S.mach*100,0)}%`;
  $("kv").innerHTML=[["합계 (kN)",f1(d.tot,1)],["1 m당",f1(d.pm,0)+" kN/m · "+f1(d.pm/KN_TON,1)+" ton/m"],["표 값 (일제표)",d.tab?d.tab+" kN/m ("+(d.tab/(d.pm/mult[S.meth])*100-100>=0?"+":"")+f1(d.tab/(d.pm/mult[S.meth])*100-100,1)+"%)":"해당 칸 없음"],["V / t",f1(d.vt,1)+" (목표 "+f1(R.tg/S.t,1)+"t = V"+f1(R.tg,1)+")"],["내측 R ir",f1(d.ir,1)+" mm"],["최소 플랜지 b",f1(d.b,1)+" mm"]].map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join("");
  meter("m1",d.ton/S.mach,f1(d.ton/S.mach*100,0)+"% / "+S.mach+" ton");
  meter("m2",d.pm/S.allow,f1(d.pm/S.allow*100,0)+"% / "+S.allow+" kN/m");
