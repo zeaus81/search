@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>절곡 톤수·다이 선정</title>
+<meta name="claude:search" content="프레스 브레이크(절곡기) 톤수 계산과 V다이 선정 계산기. 판두께·재질·절곡 길이를 넣으면 필요 톤수, 추천 V폭, 내측 R, 최소 플랜지 길이를 계산하고 일제(아마다 타입) 표준과 국산 범용 다이 시리즈를 나란히 비교한다. 일반 연강판 톤수표를 공식으로 검증한 표, 전개장(굽힘 공제) 계산, 계산식 정리를 담은 금형 카탈로그 스타일의 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shop-floor engineering tool, exact and calm
+   IDEA the Japanese die-catalogue tonnage chart: green t, violet V, blue b, orange ir cells
+   PICTURE live cross-section of punch, V-die and bent sheet, dimensioned, with tonnage large beside it
+   COLOUR white ground, steel ink, catalogue violet leads, blue support, orange ir accent, green for t
+   TYPE Archivo for figures + Noto Sans KR for text
+   LAYOUT laptop: inputs left, section + result right; below, comparison, verified chart, flat pattern, formulas. phone: title, picture, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#141a22,#e7ebf0);--mut:light-dark(#5b6573,#9aa5b2);--line:light-dark(#d9dee5,#2a313b);--panel:light-dark(#f4f6f9,#171c23);--vio:light-dark(#7b5cc4,#a993e6);--vioL:light-dark(#e6ddf7,#2d2546);--blu:light-dark(#2f8fd0,#62b3ea);--bluL:light-dark(#d7ebf8,#16314a);--ora:light-dark(#e08a12,#f2ab4a);--oraL:light-dark(#fde9c8,#3d2c12);--grn:light-dark(#2f9b5f,#5cc68b);--grnL:light-dark(#d6f0e0,#153223);--bad:light-dark(#d03a2f,#ff7a6e);--badL:light-dark(#fbdcd8,#43201d);--steel:light-dark(#8d97a5,#5d6875);--steelD:light-dark(#5f6976,#3d4651)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,4vw,46px)/1.08 "Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font:800 clamp(24px,2.6vw,32px)/1.12 "Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h3{font:700 17px/1.3 "Noto Sans KR",sans-serif;margin:0 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--mut)}
+.num,.big,td.n,th.n{font-family:Archivo,sans-serif;font-variant-numeric:tabular-nums}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--panel);font-size:15px}
+nav.scroll a:hover{background:var(--vioL)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.f .w{grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:3px}
+input,select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:9px 10px;min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus{outline:2px solid var(--vio);outline-offset:1px}
+button{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--vio)}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{flex:1;border:0;min-height:38px;padding:4px 6px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--vio);color:#fff}
+.res{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.fig{position:relative;min-height:360px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(var(--bg),var(--panel))}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 14px "Noto Sans KR",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink)}
+.big{font-weight:800;font-size:clamp(44px,6vw,72px);line-height:1;letter-spacing:-.03em;color:var(--vio)}
+.big small{font-size:.4em;color:var(--ink);margin-left:6px;font-weight:700}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 16px;margin:14px 0;font-size:15px}
+.kv b{font-family:Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.meter{margin:10px 0}
+.meter .lb{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.meter .tr{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}
+.meter .fl{height:100%;background:var(--blu);border-radius:5px;transition:width .3s}
+.meter.warn .fl{background:var(--ora)}.meter.over .fl{background:var(--bad)}
+.msgs{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.msgs li{padding:6px 10px;border-radius:6px;margin-top:6px;background:var(--grnL)}
+.msgs li.w{background:var(--oraL)}.msgs li.e{background:var(--badL)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.n,th.n{text-align:right}
+thead th{font-weight:700;background:var(--panel)}
+tr.rec td{background:var(--vioL);font-weight:700}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--grnL)}
+.tag.w{background:var(--oraL)}.tag.e{background:var(--badL)}.tag.r{background:var(--vio);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.prof h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.chart{border-collapse:separate;border-spacing:2px;font-size:13px;width:auto}
+.chart th,.chart td{border:0;padding:5px 4px;text-align:center;min-width:38px;border-radius:3px;font-family:Archivo,sans-serif}
+.chart .hv{background:var(--vioL)}.chart .hb{background:var(--bluL)}.chart .hi{background:var(--oraL)}.chart .ht{background:var(--grnL);font-weight:700}
+.chart td.c{background:var(--bluL);cursor:pointer}
+.chart td.c.d1{background:var(--oraL)}.chart td.c.d2{background:var(--badL)}
+.chart td.sel{outline:2px solid var(--vio)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:10px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin:14px 0}
+.facts div{border-top:3px solid var(--vio);padding-top:8px}
+.facts b{display:block;font:800 26px Archivo,sans-serif}
+.eq{font-family:Archivo,"Noto Sans KR",sans-serif;background:var(--panel);border-left:4px solid var(--vio);padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0 14px;overflow-x:auto;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}
+.note{font-size:14px;color:var(--mut)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.top>.inputs{order:2}}
+@media(max-width:720px){.res,.two,.cols{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:12px">
+ <div class="wrap">
+  <h1>절곡기 톤수 계산 · V다이 선정</h1>
+  <p class="lead">에어 벤딩 기준 필요 톤수, 추천 V폭, 내측 R(ir), 최소 플랜지(b)를 계산하고 일제(아마다 타입)와 국산 범용 다이를 비교합니다. 일반 연강판 톤수표는 공식으로 셀마다 검증했습니다.</p>
+ </div>
+</header>
+<nav class="scroll" aria-label="섹션">
+ <a href="#calc">톤수 계산</a><a href="#compare">국산·일제 다이 비교</a><a href="#chart">톤수표 검증</a><a href="#flat">전개장 계산</a><a href="#formula">계산식 정리</a>
+</nav>
+
+<section class="band" id="calc">
+ <div class="wrap top">
+  <div class="inputs panel">
+   <div class="f">
+    <div class="w"><label for="mat">재질</label><select id="mat"></select></div>
+    <div><label for="sig">인장강도 σb (N/mm²)</label><input id="sig" type="number" step="10" inputmode="decimal"></div>
+    <div><label for="t">판두께 t (mm)</label><input id="t" type="number" step="0.1" min="0.3" inputmode="decimal"></div>
+    <div><label for="L">절곡 길이 L (mm)</label><input id="L" type="number" step="10" min="1" inputmode="decimal"></div>
+    <div><label for="ang">절곡 각도 (내각 °)</label><input id="ang" type="number" step="1" min="30" max="175" inputmode="decimal"></div>
+    <div class="w"><label>금형 기준</label><div class="seg" id="profSeg"><button type="button" data-v="jp" aria-pressed="true">일제 (아마다 타입)</button><button type="button" data-v="kr" aria-pressed="false">국산 범용</button></div></div>
+    <div><label for="vsel">V폭 선택</label><select id="vsel"></select></div>
+    <div><label for="meth">절곡 방식</label><select id="meth"><option value="air">에어 벤딩</option><option value="bot">바텀 (밑바닥 누름)</option><option value="coin">코이닝</option></select></div>
+    <div><label for="flg">제품 최소 플랜지 (mm)</label><input id="flg" type="number" step="0.5" min="0" inputmode="decimal"></div>
+    <div><label for="mach">절곡기 용량 (ton)</label><input id="mach" type="number" step="5" min="1" inputmode="decimal"></div>
+    <div><label for="mlen">절곡기 최대 길이 (mm)</label><input id="mlen" type="number" step="50" min="100" inputmode="decimal"></div>
+    <div><label for="allow">다이 허용하중 (kN/m)</label><input id="allow" type="number" step="50" min="50" inputmode="decimal"></div>
+    <div class="w" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="reset">기본값으로</button><button type="button" id="copy">결과 복사</button></div>
+   </div>
+  </div>
+  <div>
+   <div class="res">
+    <div class="fig" id="figBox"><svg id="sec" role="img" aria-label="펀치와 V다이 단면도"></svg></div>
+    <div>
+     <div class="note" id="resHead">필요 가압력</div>
+     <div class="big" id="bigTon">0<small>ton</small></div>
+     <div class="kv" id="kv"></div>
+     <div class="meter" id="m1"><div class="lb"><span>절곡기 용량 사용률</span><b class="num"></b></div><div class="tr"><div class="fl"></div></div></div>
+     <div class="meter" id="m2"><div class="lb"><span>다이 허용하중 대비</span><b class="num"></b></div><div class="tr"><div class="fl"></div></div></div>
+    </div>
+   </div>
+   <ul class="msgs" id="msgs"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="compare" style="background:var(--panel)">
+ <div class="wrap">
+  <h2 id="cmpTitle">같은 판두께, 두 금형 시리즈의 V폭 후보</h2>
+  <p class="lead">각 시리즈에서 V/t 4~16 범위의 다이를 모두 나열하고, 톤수·플랜지·각도·허용하중 조건을 통과한 다이 중 목표 V(가이드 V/t)에 가장 가까운 것을 추천합니다. 국산 시리즈와 허용하중은 보유 금형 카탈로그 값으로 고쳐 쓰세요.</p>
+  <div class="two">
+   <div class="prof" id="pjp"></div>
+   <div class="prof" id="pkr"></div>
+  </div>
+  <details style="margin-top:14px"><summary>금형 시리즈 편집 (V 목록 · 다이 각도 · 계산식)</summary>
+   <div class="cols" style="margin-top:8px">
+    <div class="f">
+     <div class="w"><label for="jpV">일제 V 목록 (mm, 쉼표)</label><input id="jpV"></div>
+     <div><label for="jpA">일제 다이 각도 (°)</label><select id="jpA"><option>88</option><option>86</option><option>85</option><option>60</option><option>30</option></select></div>
+     <div><label for="jpEq">일제 계산식</label><select id="jpEq"><option value="c142">1.42·σb·t²/V</option><option value="k650">650·t²/V (σb 보정)</option></select></div>
+    </div>
+    <div class="f">
+     <div class="w"><label for="krV">국산 V 목록 (mm, 쉼표)</label><input id="krV"></div>
+     <div><label for="krA">국산 다이 각도 (°)</label><select id="krA"><option>88</option><option>86</option><option>85</option><option>60</option><option>30</option></select></div>
+     <div><label for="krEq">국산 계산식</label><select id="krEq"><option value="k650">650·t²/V (σb 보정)</option><option value="c142">1.42·σb·t²/V</option></select></div>
+    </div>
+   </div>
+  </details>
+ </div>
+</section>
+
+<section class="band" id="chart">
+ <div class="wrap">
+  <h2>일반 연강판 톤수표: 95칸 중 88칸이 P = 667·t²/V 와 ±8% 이내</h2>
+  <p class="lead">올려주신 표(σb 450~500 N/mm²)를 옮겨 적고, 셀마다 공식값과 비교했습니다. 표 값 × V ÷ t² 의 중앙값은 <b class="num" id="fitK"></b> 로, 1.42 × 470 (≈ 1.33 × 500)과 같습니다. 셀을 누르면 위 계산기에 그 조건이 들어갑니다.</p>
+  <div class="facts" id="facts"></div>
+  <div class="legend"><span><i style="background:var(--bluL)"></i>공식과 ±8% 이내</span><span><i style="background:var(--oraL)"></i>8~15% 차이</span><span><i style="background:var(--badL)"></i>15% 넘는 차이</span><span><i style="background:var(--grnL)"></i>판두께 t</span><span><i style="background:var(--vioL)"></i>V폭</span><span><i style="background:var(--bluL)"></i>b 최소 플랜지</span><span><i style="background:var(--oraL)"></i>ir 내측 R</span></div>
+  <div class="scroll"><table class="chart" id="tbl"></table></div>
+  <div class="cols" style="margin-top:18px">
+   <div>
+    <h3>차이가 큰 칸 해석</h3>
+    <ul id="devList" class="note" style="padding-left:18px;margin:0"></ul>
+   </div>
+   <div>
+    <h3>b·ir 행 검증</h3>
+    <p class="note" id="birNote"></p>
+   </div>
+  </div>
+  <p class="note" style="margin-top:10px">표는 이미지에서 옮겨 적은 값입니다. 원본 카탈로그와 한 번 대조하고 쓰세요. kN/m 값 ÷ 9.807 = ton/m.</p>
+ </div>
+</section>
+
+<section class="band" id="flat" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>전개장(펼친 길이) 계산</h2>
+  <p class="lead">바깥 치수와 굽힘 공제(BD)로 펼친 길이를 구합니다. 중립축 계수 K는 DIN 6935 식에서 자동으로 구하거나 직접 넣습니다.</p>
+  <div class="top">
+   <div class="panel f">
+    <div class="w"><label for="dims">바깥 치수 (mm, 쉼표)</label><input id="dims" value="50,30,50"></div>
+    <div class="w"><label for="angs">각 절곡의 내각 (°, 쉼표)</label><input id="angs" value="90,90"></div>
+    <div><label for="fT">판두께 t</label><input id="fT" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label for="fR">내측 R ir</label><input id="fR" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label for="fK">K 계수 (비우면 자동)</label><input id="fK" type="number" step="0.01" min="0.2" max="0.5" placeholder="자동" inputmode="decimal"></div>
+    <div style="display:flex;align-items:end"><button type="button" id="syncF" style="width:100%">위 계산의 t·ir 가져오기</button></div>
+   </div>
+   <div>
+    <div class="note">펼친 길이</div>
+    <div class="big" id="flatBig">0<small>mm</small></div>
+    <div class="scroll" style="margin-top:12px"><table id="flatTbl" class="stack"></table></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="formula">
+ <div class="wrap">
+  <h2>계산식과 선정 순서</h2>
+  <div class="cols">
+   <div>
+    <h3>1. 에어 벤딩 가압력</h3>
+    <div class="eq">P (kN) = C × σb × t² × L / (1000 × V)</div>
+    <p>t, V: mm, L: mm, σb: N/mm². C = 1.42가 일제 카탈로그 표의 계수이고, 연강(σb ≈ 470)이면 C·σb ≈ 667 이 되어 표와 일치합니다. 국내 현장에서 많이 쓰는 <span class="num">P(kN) = 650 × t² × L(m) / V</span> 는 σb ≈ 450 연강 기준으로 C·σb = 650 인 같은 식이며 차이는 약 2.5%입니다. 1 ton = 9.807 kN.</p>
+    <h3>2. 절곡 방식 배수</h3>
+    <p>바텀(밑바닥 누름)은 에어 벤딩의 약 3배(2.5~4), 코이닝은 약 6배(5~8) 이상으로 잡습니다. 이 앱은 3배, 6배로 계산하며 V는 바텀 5~6t, 코이닝 5t 정도로 좁게 씁니다.</p>
+    <h3>3. V폭 가이드</h3>
+    <p>t ≤ 8: V ≈ 8t, 8 &lt; t ≤ 12: V ≈ 10t, t &gt; 12: V ≈ 12t. 스테인리스·고장력강은 스프링백과 하중 때문에 1.25배(약 10t), 사용 가능 범위는 6t~12t. V를 줄이면 R과 플랜지가 작아지지만 톤수가 반비례로 늘어납니다.</p>
+   </div>
+   <div>
+    <h3>4. 내측 R과 최소 플랜지</h3>
+    <div class="eq">ir ≈ 0.16 × V &nbsp;&nbsp; b ≈ V / (2 · sin(θ/2))</div>
+    <p>에어 벤딩의 내측 R은 펀치가 아니라 V폭이 정합니다(연강 V/6 ≈ 0.16V, 스테인리스 ≈ 0.20V, 알루미늄 ≈ 0.15V). 최소 플랜지는 판이 다이 어깨에 걸려 있어야 하는 기하 조건이며 θ = 90°에서 0.707V로, 표의 b 행과 맞습니다. 어깨 R이 큰 다이는 그만큼 더합니다.</p>
+    <h3>5. 다이 각도</h3>
+    <p>에어 벤딩으로는 다이 각도보다 작게 접을 수 없습니다. 90° 제품은 스프링백 보정을 위해 88°(연강), 85~86°(스테인리스·고장력) 다이를 쓰고, 30° 예각 다이는 헤밍 예비 절곡용입니다.</p>
+    <h3>6. 선정 순서</h3>
+    <ol style="padding-left:20px;margin:0">
+     <li>판두께·재질로 목표 V(8t 등)를 정한다.</li>
+     <li>제품 최소 플랜지 ≥ b(V) 인지 확인, 모자라면 V를 줄인다.</li>
+     <li>P/m ≤ 다이·펀치 허용하중(kN/m)인지 확인한다.</li>
+     <li>P 합계 ≤ 절곡기 용량의 80%인지 확인한다.</li>
+     <li>짧은 부품을 한쪽에 몰아 걸지 말고, 허용하중은 길이 비례로 본다.</li>
+    </ol>
+   </div>
+  </div>
+  <h3 style="margin-top:20px">국산·일제 금형을 함께 쓸 때 확인할 것</h3>
+  <p>가압력 공식은 같은 물리량이라 국적에 따라 달라지지 않습니다. 차이는 보유 V 시리즈, 다이 각도와 어깨 R, 카탈로그의 허용하중 표기(ton/m 또는 kN/m), 금형 높이와 장착부(탱·클램프) 규격에서 생깁니다. 섞어 쓸 때는 펀치와 다이의 닫힘 높이와 장착 방식이 맞는지, 허용하중은 둘 중 낮은 값으로 보는지 먼저 확인하세요.</p>
+  <p class="note">국산 V 목록과 허용하중 기본값은 예시이며 제조사마다 다릅니다. 실제 금형 각인·카탈로그 값으로 바꿔 쓰세요.</p>
+ </div>
+</section>
+
+<script>
+{
+const JPV=[4,6,7,8,10,12,14,16,18,20,25,32,40,50,63,80,100,125,160,200,250];
+const JPB=[2.8,4,5.0,5.5,7,8.5,10,11,13,14,17.5,22,28,35,45,57,71,89,113,140,175];
+const JPIR=[0.7,1,1.1,1.3,1.6,2,2.3,2.6,3,3.3,4,5,6.5,8,10,13,16,20,26,33,41];
+const ROWS=[[0.5,4,[40,30]],[0.6,4,[60,40,40,40]],[0.8,6,[70,70,50,40]],[1.0,6,[110,100,80,70,60]],[1.2,7,[140,120,100,80,70,60]],[1.4,8,[150,130,110,100,90,80]],[1.6,10,[170,150,130,110,100,90]],[2.0,12,[220,190,170,150,130,110]],[2.3,14,[250,230,190,170,150,120]],[2.6,16,[280,250,220,180,140]],[3.0,18,[340,300,240,190,150]],[3.2,20,[340,270,220,170,140]],[3.5,25,[330,260,200,160,130]],[4.0,25,[430,340,270,210,170]],[4.5,32,[440,340,270,210]],[5.0,32,[520,420,330,260,210]],[6,40,[600,480,380,300,240]],[7,63,[520,410,330,260]],[9,80,[670,540,430]],[10,80,[850,670,530,420]]];
+const MATS=[["연강 (표 기준, SS400·SPHC)",470,0.16,1],["SPCC 냉연강판",340,0.16,1],["SECC 전기아연도금",340,0.16,1],["SS400 열연",450,0.16,1],["SM490 용접구조용",530,0.17,1],["고장력 SPFH590",590,0.18,1.25],["SUS304 스테인리스",650,0.20,1.25],["SUS430 스테인리스",480,0.18,1.25],["AL5052-H32 알루미늄",230,0.15,1],["AL6061-T6 알루미늄",310,0.15,1.25],["AL1050 순알루미늄",100,0.15,1]];
+const KRV=[6,8,10,12,16,20,25,32,40,50,63,80,100,125,160,200];
+const DEF={mat:0,sig:470,t:2,L:1000,ang:90,prof:"jp",vsel:"auto",meth:"air",flg:15,mach:80,mlen:2500,allow:1000,jpV:JPV.join(","),krV:KRV.join(","),jpA:"88",krA:"88",jpEq:"c142",krEq:"k650"};
+const KEY="pb-tonnage-v1";
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const $=id=>document.getElementById(id);
+const f1=(x,d=1)=>Number.isFinite(x)?x.toLocaleString("ko-KR",{maximumFractionDigits:d,minimumFractionDigits:d}):"–";
+const parseList=s=>String(s).split(/[,\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);
+const KN_TON=9.80665;
+const mult={air:1,bot:3,coin:6};
+const methName={air:"에어 벤딩",bot:"바텀",coin:"코이닝"};
+
+function pPerM(eq,sig,t,V){return eq==="k650"?650*t*t/V*(sig/450):1.42*sig*t*t/V}
+function targetK(t,matIdx){const base=t<=8?8:t<=12?10:12;return base*MATS[matIdx][3]}
+function bMin(V,ang,i){const g=V/(2*Math.sin(ang/2*Math.PI/180));return i>=0&&ang===90?JPB[i]:g}
+function irOf(V,matIdx,i){return i>=0&&matIdx===0?JPIR[i]:V*MATS[matIdx][2]}
+function profile(p){return{V:parseList(S[p+"V"]),A:+S[p+"A"],eq:S[p+"Eq"],jp:p==="jp"}}
+
+function evalDie(p,V){
+ const P=profile(p),t=+S.t,sig=+S.sig,L=+S.L,ang=+S.ang,m=mult[S.meth];
+ const i=P.jp?JPV.indexOf(V):-1;
+ const pm=pPerM(P.eq,sig,t,V)*m;
+ const tot=pm*L/1000;
+ const ir=S.meth==="air"?irOf(V,+S.mat,i):Math.max(t,0.5*t);
+ const b=bMin(V,ang,i);
+ const vt=V/t;
+ let tab=null;
+ if(P.jp){const r=ROWS.find(r=>Math.abs(r[0]-t)<1e-6);if(r){const k=JPV.indexOf(V)-JPV.indexOf(r[1]);if(k>=0&&k<r[2].length)tab=r[2][k]}}
+ const issues=[];
+ if(vt<6||vt>12)issues.push(["w","V/t "+f1(vt)+" (권장 6~12)"]);
+ if(+S.flg>0&&b>+S.flg)issues.push(["e","플랜지 부족 (b "+f1(b)+" > "+S.flg+")"]);
+ if(pm>+S.allow)issues.push(["e","다이 허용하중 초과"]);
+ if(tot/KN_TON>+S.mach)issues.push(["e","절곡기 용량 초과"]);
+ else if(tot/KN_TON>0.8*S.mach)issues.push(["w","용량 80% 초과"]);
+ if(S.meth==="air"&&ang<P.A)issues.push(["e","다이 각도 "+P.A+"°보다 작게 못 접음"]);
+ return{V,pm,tot,ton:tot/KN_TON,ir,b,vt,tab,issues,ok:!issues.some(x=>x[0]==="e")};
+}
+function recommend(p){
+ const t=+S.t,tg=targetK(t,+S.mat)*t;
+ const list=profile(p).V.map(V=>evalDie(p,V)).filter(d=>d.vt>=4&&d.vt<=16);
+ const ok=list.filter(d=>d.ok&&d.vt>=6&&d.vt<=12);
+ const pool=ok.length?ok:list.filter(d=>d.ok);
+ let best=null;for(const d of pool)if(!best||Math.abs(Math.log(d.V/tg))<Math.abs(Math.log(best.V/tg)))best=d;
+ return{list,best,tg};
+}
+
+function bindInputs(){
+ $("mat").innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]} · σb ${m[1]}</option>`).join("");
+ for(const k of ["mat","sig","t","L","ang","meth","flg","mach","mlen","allow","jpV","krV","jpA","krA","jpEq","krEq"]){
+  const el=$(k);el.value=S[k];
+  el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{S[k]=el.value;if(k==="mat")S.sig=$("sig").value=MATS[+el.value][1];render()});
+ }
+ $("vsel").addEventListener("change",()=>{S.vsel=$("vsel").value;render()});
+ for(const b of $("profSeg").querySelectorAll("button"))b.addEventListener("click",()=>{S.prof=b.dataset.v;S.vsel="auto";render()});
+ $("reset").addEventListener("click",()=>{S={...DEF};for(const k in DEF){const el=$(k);if(el)el.value=S[k]}render()});
+ $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="복사 안 됨"}setTimeout(()=>$("copy").textContent="결과 복사",1500)});
+ for(const k of ["dims","angs","fT","fR","fK"])$(k).addEventListener("input",flat);
+ $("syncF").addEventListener("click",()=>{$("fT").value=S.t;$("fR").value=+f1(cur.ir,2);flat()});
+}
+let cur=null,summary="";
+
+function render(){
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ for(const b of $("profSeg").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.v===S.prof);
+ const R=recommend(S.prof),V=profile(S.prof).V;
+ $("vsel").innerHTML=`<option value="auto">자동 추천${R.best?" (V"+R.best.V+")":""}</option>`+V.map(v=>`<option value="${v}">V${v} · ${f1(v/S.t)}t</option>`).join("");
+ if(S.vsel!=="auto"&&!V.includes(+S.vsel))S.vsel="auto";
+ $("vsel").value=S.vsel;
+ const vUse=S.vsel==="auto"?(R.best?R.best.V:V.reduce((a,v)=>Math.abs(v-R.tg)<Math.abs(a-R.tg)?v:a,V[0])):+S.vsel;
+ cur=evalDie(S.prof,vUse);
+ const d=cur;
+ $("resHead").textContent=`필요 가압력 · ${methName[S.meth]} · V${d.V} · ${S.prof==="jp"?"일제":"국산"} 기준`;
+ $("bigTon").innerHTML=`${f1(d.ton,1)}<small>ton</small>`;
+ $("kv").innerHTML=[["합계 (kN)",f1(d.tot,1)],["1 m당",f1(d.pm,0)+" kN/m · "+f1(d.pm/KN_TON,1)+" ton/m"],["표 값 (일제표)",d.tab?d.tab+" kN/m ("+(d.tab/(d.pm/mult[S.meth])*100-100>=0?"+":"")+f1(d.tab/(d.pm/mult[S.meth])*100-100,1)+"%)":"해당 칸 없음"],["V / t",f1(d.vt,1)+" (목표 "+f1(R.tg/S.t,1)+"t = V"+f1(R.tg,1)+")"],["내측 R ir",f1(d.ir,1)+" mm"],["최소 플랜지 b",f1(d.b,1)+" mm"]].map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join("");
+ meter("m1",d.ton/S.mach,f1(d.ton/S.mach*100,0)+"% / "+S.mach+" ton");
+ meter("m2",d.pm/S.allow,f1(d.pm/S.allow*100,0)+"% / "+S.allow+" kN/m");
+ const ms=d.issues.map(([c,x])=>`<li class="${c}">${x}</li>`);
+ if(+S.L>+S.mlen)ms.push(`<li class="e">절곡 길이가 기계 최대 길이(${S.mlen} mm)보다 깁니다.</li>`);
+ if(+S.L<+S.mlen*0.3&&d.ton>S.mach*0.3)ms.push(`<li class="w">짧은 부품에 큰 하중: 램 중앙에 걸고, 허용하중을 길이 비례(기계 톤 × L / 최대 길이 = ${f1(S.mach*S.L/S.mlen,1)} ton)로 확인하세요.</li>`);
+ if(!ms.length)ms.push(`<li>톤수, 플랜지, 다이 허용하중, 각도 조건을 모두 만족합니다.</li>`);
+ $("msgs").innerHTML=ms.join("");
+ summary=`[절곡 계산] ${MATS[+S.mat][0]} σb${S.sig} t${S.t} L${S.L} ${S.ang}° ${methName[S.meth]} / ${S.prof==="jp"?"일제":"국산"} V${d.V} → ${f1(d.ton,1)} ton (${f1(d.tot,1)} kN, ${f1(d.pm,0)} kN/m), ir ${f1(d.ir,1)}, b ${f1(d.b,1)}`;
+ draw();cmp();
+ if(!$("fT").value){$("fT").value=S.t;$("fR").value=+f1(d.ir,2)}
+ flat();markCell();
+}
+function meter(id,r,txt){const m=$(id);m.className="meter"+(r>1?" over":r>0.8?" warn":"");m.querySelector(".fl").style.width=Math.min(100,r*100)+"%";m.querySelector("b").textContent=txt}
+
+function cmp(){
+ $("cmpTitle").textContent=`t ${S.t} mm ${MATS[+S.mat][0].split(" (")[0]}, ${methName[S.meth]}: 두 시리즈의 V폭 후보`;
+ for(const p of ["jp","kr"]){
+  const R=recommend(p),P=profile(p);
+  const rows=R.list.map(d=>{const tags=d.issues.length?d.issues.map(([c,x])=>`<span class="tag ${c}">${x}</span>`).join(" "):`<span class="tag">사용 가능</span>`;
+   return `<tr class="${R.best&&R.best.V===d.V?"rec":""}"><td class="n">V${d.V}</td><td class="n">${f1(d.vt,1)}</td><td class="n">${f1(d.pm,0)}</td><td class="n">${f1(d.ton,1)}</td><td class="n">${f1(d.ir,1)}</td><td class="n">${f1(d.b,1)}</td><td style="white-space:normal">${R.best&&R.best.V===d.V?'<span class="tag r">추천</span> ':""}${tags}</td></tr>`}).join("");
+  $("p"+p).innerHTML=`<h3><span>${p==="jp"?"일제 (아마다 타입 표준)":"국산 범용 V다이"}</span><span class="note">${P.A}° 다이 · ${P.eq==="k650"?"650·t²/V":"1.42·σb·t²/V"}</span></h3>
+  <p class="note">${R.best?`추천 V${R.best.V}: ${f1(R.best.ton,1)} ton, ir ${f1(R.best.ir,1)}, b ${f1(R.best.b,1)} mm`:"조건을 만족하는 V가 없습니다. 플랜지·용량·허용하중을 확인하세요."}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th class="n">V</th><th class="n">V/t</th><th class="n">kN/m</th><th class="n">ton</th><th class="n">ir</th><th class="n">b</th><th>판정</th></tr></thead><tbody>${rows||'<tr><td colspan="7">V/t 4~16 범위의 다이가 없습니다.</td></tr>'}</tbody></table></div>`;
+ }
+}
+
+function draw(){
+ const s=$("sec"),W=s.clientWidth,H=s.clientHeight;if(!W||!H||!cur)return;
+ const d=cur,t=+S.t,V=d.V,ang=+S.ang,A=profile(S.prof).A;
+ const phi=(180-ang)/2*Math.PI/180;
+ const flange=Math.max(d.b*1.35,V*0.95);
+ const spanX=2*flange*Math.cos(phi)+V*0.3,spanY=flange*Math.sin(phi)+V*0.9;
+ const k=Math.min((W-40)/spanX,(H-130)/spanY);
+ const cx=W/2,dieTop=Math.max(H*0.42,60+flange*Math.sin(phi)*k*0.55);
+ const gd=(V/2)/Math.tan(A/2*Math.PI/180);
+ const depth=Math.min((V/2)*Math.tan(phi),gd*1.05);
+ const ax=cx,ay=dieTop+depth*k;
+ const dw=Math.min(W-24,Math.max(V*k*2.2,160)),dh=Math.min(H-dieTop-40,Math.max(gd*k+50,80));
+ const tw=Math.max(t*k,2.5);
+ const ex=Math.cos(phi)*flange*k,ey=Math.sin(phi)*flange*k;
+ const pw=Math.max(V*k*0.32,30),ph=dieTop-28;
+ const lab=(x,y,txt,a="middle",c="var(--ink)")=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c}">${txt}</text>`;
+ const hv=V/2*k;
+ s.innerHTML=`
+ <defs><linearGradient id="gS" x1="0" x2="1"><stop offset="0" stop-color="var(--steel)"/><stop offset="1" stop-color="var(--steelD)"/></linearGradient></defs>
+ <path d="M${cx-dw/2},${dieTop} L${cx-hv},${dieTop} L${cx},${dieTop+gd*k} L${cx+hv},${dieTop} L${cx+dw/2},${dieTop} L${cx+dw/2},${dieTop+dh} L${cx-dw/2},${dieTop+dh}Z" fill="url(#gS)" opacity=".9"/>
+ <path d="M${cx-hv},${dieTop} L${cx},${dieTop+gd*k} L${cx+hv},${dieTop}" fill="none" stroke="var(--bg)" stroke-width="1.5" opacity=".6"/>
+ <path d="M${ax-pw/2},10 L${ax+pw/2},10 L${ax+pw/2},${ph*0.55} L${ax+3},${ay-tw*0.2} L${ax-3},${ay-tw*0.2} L${ax-pw/2},${ph*0.55}Z" fill="var(--steelD)"/>
+ <path d="M${ax-ex},${ay-ey} L${ax},${ay} L${ax+ex},${ay-ey}" fill="none" stroke="var(--vio)" stroke-width="${tw}" stroke-linejoin="round"/>
+ <line x1="${cx-hv}" y1="${dieTop+dh-16}" x2="${cx+hv}" y2="${dieTop+dh-16}" stroke="var(--bg)" stroke-width="1.5"/>
+ <line x1="${cx-hv}" y1="${dieTop+4}" x2="${cx-hv}" y2="${dieTop+dh-10}" stroke="var(--bg)" stroke-dasharray="3 3"/>
+ <line x1="${cx+hv}" y1="${dieTop+4}" x2="${cx+hv}" y2="${dieTop+dh-10}" stroke="var(--bg)" stroke-dasharray="3 3"/>
+ ${lab(cx,dieTop+dh-24,"V "+V)}
+ ${lab(ax+ex*0.55+10,ay-ey*0.55-12,"b ≥ "+f1(d.b,1),"start","var(--blu)")}
+ ${lab(ax-pw/2-10,ay-14,"ir ≈ "+f1(d.ir,1),"end","var(--ora)")}
+ ${lab(ax-ex+4,ay-ey-12,"t "+t,"start","var(--grn)")}
+ <path d="M${ax+pw/2+14},18 L${ax+pw/2+14},${ph*0.42}" stroke="var(--vio)" stroke-width="3" marker-end="url(#ar)"/>
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,0 L5,10Z" fill="var(--vio)"/></marker></defs>
+ ${lab(ax+pw/2+24,34,f1(d.ton,1)+" ton","start","var(--vio)")}
+ ${lab(cx+dw/2-8,dieTop+dh-24,A+"° 다이","end")}
+ ${lab(16,H-14,ang+"° · "+methName[S.meth],"start")}`;
+}
+const ro=new ResizeObserver(draw);ro.observe($("figBox"));
+
+function buildChart(){
+ const hdr=(cls,lab,arr)=>`<tr><th class="${cls}">${lab}</th>${arr.map(x=>`<th class="${cls}">${x}</th>`).join("")}</tr>`;
+ let h=hdr("hv","V",JPV)+hdr("hb","b",JPB)+hdr("hi","ir",JPIR);
+ const ks=[],dev=[];let n=0,in8=0;
+ for(const [t,sv,vals] of ROWS){
+  const i0=JPV.indexOf(sv);let cells="";
+  for(let i=0;i<JPV.length;i++){const k=i-i0;
+   if(k>=0&&k<vals.length){const V=JPV[i],p=vals[k],fp=666.7*t*t/V,dv=(p/fp-1)*100;ks.push(p*V/t/t);n++;if(Math.abs(dv)<=8)in8++;else dev.push([t,V,p,fp,dv]);
+    cells+=`<td class="c ${Math.abs(dv)>15?"d2":Math.abs(dv)>8?"d1":""}" data-t="${t}" data-v="${V}" title="공식 ${f1(fp,0)} kN/m · 차이 ${f1(dv,1)}%">${p}</td>`}
+   else cells+="<td></td>"}
+  h+=`<tr><th class="ht">${t}</th>${cells}</tr>`}
+ $("tbl").innerHTML=h;
+ ks.sort((a,b)=>a-b);$("fitK").textContent=f1(ks[ks.length>>1],0);
+ $("facts").innerHTML=[[n+"칸","옮겨 적은 표 값"],[in8+"칸","공식과 ±8% 이내"],["667","C·σb 역산 상수 (kN·mm/m)"],["0.707V · 0.16V","b 행 · ir 행 규칙"]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join("");
+ $("devList").innerHTML=dev.map(([t,V,p,fp,dv])=>`<li>t ${t}, V${V}: 표 ${p} / 공식 ${f1(fp,0)} kN/m (${dv>0?"+":""}${f1(dv,1)}%) · V/t ${f1(V/t,1)}${V/t>11?": 얇은 판·넓은 V에서 표가 보수적으로 올려 잡음":V/t<6?": V/t가 작아 실제 계수가 커지는 구간":""}</li>`).join("")+`<li>t 1.4 행 전체가 공식과 조금씩 어긋납니다(−8~+10%). 원본에서 이 행의 시작 V를 한 번 더 확인하세요.</li>`;
+ const bE=JPV.map((V,i)=>Math.abs(JPB[i]-V/Math.SQRT2)).reduce((a,b)=>Math.max(a,b)),iE=JPV.map((V,i)=>Math.abs(JPIR[i]/V-0.16)).reduce((a,b)=>Math.max(a,b));
+ $("birNote").textContent=`b 행은 V ÷ (2·sin45°) = 0.707V 를 반올림한 값으로 21칸 모두 최대 ${f1(bE,1)} mm 차이입니다. 90° 절곡에서 판이 다이 어깨에 걸리는 기하 조건 그대로입니다. ir 행은 V/6을 내림한 값(0.155~0.175V, 0.16V에서 최대 ${f1(iE*100,1)}%p 차이)으로, 에어 벤딩에서 내측 R이 V폭으로 정해진다는 경험식과 같습니다.`;
+ $("tbl").addEventListener("click",e=>{const c=e.target.closest("td.c");if(!c)return;S.t=$("t").value=c.dataset.t;S.mat=$("mat").value=0;S.sig=$("sig").value=470;S.prof="jp";S.meth=$("meth").value="air";S.vsel=c.dataset.v;render();document.getElementById("calc").scrollIntoView({behavior:"smooth"})});
+}
+function markCell(){for(const c of document.querySelectorAll("#tbl td.sel"))c.classList.remove("sel");if(S.prof==="jp"&&cur){const c=document.querySelector(`#tbl td.c[data-t="${+S.t}"][data-v="${cur.V}"]`);if(c)c.classList.add("sel")}}
+
+function flat(){
+ const dims=parseListKeep($("dims").value),angs=parseListKeep($("angs").value),t=+$("fT").value,r=+$("fR").value,kIn=$("fK").value;
+ if(!(t>0)||!(r>=0)||dims.length<2){$("flatBig").innerHTML="–<small>mm</small>";$("flatTbl").innerHTML="";return}
+ let rows=[],sumBD=0;
+ const K=kIn?+kIn:Math.min(0.5,Math.max(0.25,(0.65+0.5*Math.log10(Math.max(r,0.05)/t))/2));
+ for(let i=0;i<dims.length-1;i++){const a=angs[i]??angs[angs.length-1]??90,beta=(180-a)*Math.PI/180;
+  const ossb=(r+t)*Math.tan(beta/2),ba=beta*(r+K*t),bd=2*ossb-ba;sumBD+=bd;
+  rows.push(`<tr><td class="n">${i+1}</td><td class="n">${a}°</td><td class="n">${f1(ossb,2)}</td><td class="n">${f1(ba,2)}</td><td class="n">${f1(bd,2)}</td><td class="n">${f1(bd/t,2)}t</td></tr>`)}
+ const L=dims.reduce((a,b)=>a+b,0)-sumBD;
+ $("flatBig").innerHTML=`${f1(L,2)}<small>mm</small>`;
+ $("flatTbl").innerHTML=`<thead><tr><th class="n">절곡</th><th class="n">내각</th><th class="n">OSSB</th><th class="n">BA</th><th class="n">공제 BD</th><th class="n">BD/t</th></tr></thead><tbody>${rows.join("")}<tr><td colspan="6" style="white-space:normal">바깥 치수 합 ${f1(dims.reduce((a,b)=>a+b,0),1)} − 공제 합 ${f1(sumBD,2)} = <b>${f1(L,2)} mm</b> · K = ${f1(K,3)}${kIn?" (입력)":" (DIN 6935 자동)"} · OSSB = (ir+t)·tan(β/2), BA = β·(ir+K·t), BD = 2·OSSB − BA, β = 180° − 내각</td></tr></tbody>`;
+}
+function parseListKeep(s){return String(s).split(/[,\s]+/).filter(x=>x!=="").map(Number).filter(x=>Number.isFinite(x)&&x>0)}
+
+bindInputs();buildChart();render();
+}
+</script>
+</body>
+</html>
